@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { NimiThemeProvider, TooltipProvider } from '@nimiplatform/kit/ui';
 import { InMemoryPersistenceAdapter } from '../../src/product/persistence/in-memory-adapter.ts';
+import { ShijingNavigationProvider } from '../../src/product/navigation/app-navigation.tsx';
 import { ShijingStoreProvider } from '../../src/product/state/shijing-store.tsx';
 import { ShijingShell } from '../../src/product/shell/shijing-shell.tsx';
 import { LunarBirthDatePicker, type LunarBirthDateChange } from '../../src/product/natal/lunar-birth-date-picker.tsx';
@@ -62,9 +63,11 @@ createRoot(document.getElementById('root')!).render(
     <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
       <TooltipProvider>
         {params.get('surface') === 'keyboard' ? <KeyboardFixture /> : (
-          <ShijingStoreProvider snapshot={initial} persistenceClient={persistence} aiConfigReady={false}>
-            <ShijingShell />
-          </ShijingStoreProvider>
+          <ShijingNavigationProvider>
+            <ShijingStoreProvider snapshot={initial} persistenceClient={persistence} aiConfigReady={false}>
+              <ShijingShell />
+            </ShijingStoreProvider>
+          </ShijingNavigationProvider>
         )}
       </TooltipProvider>
     </NimiThemeProvider>

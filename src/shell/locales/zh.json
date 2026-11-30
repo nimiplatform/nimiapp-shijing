@@ -13,6 +13,7 @@
     "aiConfigChecking": "正在检查模型配置",
     "aiConfigReadyLocal": "本地模型已就绪",
     "aiConfigReadyCloud": "云端模型已就绪",
+    "aiConfigReadyExternal": "外部执行器已就绪",
     "aiConfigNotConfigured": "尚未配置模型",
     "aiConfigMissing": "未找到所选模型",
     "aiConfigBlocked": "所选模型受阻",

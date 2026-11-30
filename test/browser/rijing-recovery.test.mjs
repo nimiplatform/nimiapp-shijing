@@ -29,7 +29,7 @@ test('RiJing exposes a working manual retry after a failed save and publishes on
     assert.equal(await page.evaluate(() => window.rijingTest.persistence.peek().readings.length), 0);
     assert.deepEqual(await page.evaluate(() => window.rijingTest.observed.publishedAfterSave), []);
     assert.equal(await generate.isEnabled(), true);
-    assert.equal(await generate.textContent(), '重新生成今日');
+    assert.equal(await generate.textContent(), '重新生成今日日镜');
 
     await generate.click();
     await page.waitForFunction(() => document.querySelector('[data-testid="rijing-generation-status"]').textContent === 'saved');

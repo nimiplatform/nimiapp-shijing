@@ -154,9 +154,11 @@ export function ShijingLocalDevelopmentStatus({ scope, onReadinessChange, openOw
 function aiConfigLabelKey(evidence: ShijingAIConfigEvidence | null): string {
   if (!evidence) return 'LocalDevelopment.aiConfigChecking';
   if (evidence.state === 'ready') {
-    return evidence.route === 'local'
-      ? 'LocalDevelopment.aiConfigReadyLocal'
-      : 'LocalDevelopment.aiConfigReadyCloud';
+    return {
+      local: 'LocalDevelopment.aiConfigReadyLocal',
+      cloud: 'LocalDevelopment.aiConfigReadyCloud',
+      external: 'LocalDevelopment.aiConfigReadyExternal',
+    }[evidence.route];
   }
   if (evidence.state === 'not-configured') return 'LocalDevelopment.aiConfigNotConfigured';
   if (evidence.state === 'missing') return 'LocalDevelopment.aiConfigMissing';

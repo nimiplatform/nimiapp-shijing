@@ -32,7 +32,7 @@ async function assertMainFits(page) {
 }
 
 async function openPersonEditor(page) {
-  await page.getByRole('button', { name: '账户菜单', exact: true }).click();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
   await page.getByRole('menuitem', { name: '档案', exact: true }).click();
   const people = page.locator('.sjp-card').filter({
     has: page.getByRole('heading', { name: '关系人物', exact: true }),
@@ -134,7 +134,7 @@ test('lunar birth date supports keyboard selection, commit, Escape and focus ret
 }));
 
 test('Settings exposes all saved Plans across periods as a read-only archive', () => withFixture('', async (page) => {
-  await page.getByRole('button', { name: '账户菜单', exact: true }).click();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
   await page.getByRole('menuitem', { name: '发生过的事', exact: true }).click();
   const archive = page.getByRole('region', { name: '计划档案', exact: true });
   await archive.waitFor();
@@ -142,7 +142,7 @@ test('Settings exposes all saved Plans across periods as a read-only archive', (
   assert.equal(await archive.getByRole('button').count(), 0);
   assert.equal(await archive.getByRole('textbox').count(), 0);
   assert.equal(await page.evaluate(() => window.auditTest.peek().plan_items.length), 3);
-  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await page.getByRole('dialog', { name: '发生过的事', exact: true }).getByRole('button', { name: '设置', exact: true }).click();
   await page.getByRole('radio', { name: 'English', exact: true }).check();
   await page.getByRole('button', { name: 'Life records', exact: true }).click();
   await page.getByRole('region', { name: 'Plan archive', exact: true }).waitFor();
@@ -150,7 +150,7 @@ test('Settings exposes all saved Plans across periods as a read-only archive', (
 
 test('English switches monthly, yearly, relationship and Ziwei UI copy without changing saved natal inputs', () => withFixture('', async (page) => {
   const natal = await page.evaluate(() => window.auditTest.peek().self_subject.natal_inputs);
-  await page.getByRole('button', { name: '账户菜单', exact: true }).click();
+  await page.getByRole('button', { name: '设置', exact: true }).click();
   await page.getByRole('menuitem', { name: '设置', exact: true }).click();
   await page.getByRole('radio', { name: 'English', exact: true }).check();
   await page.getByRole('button', { name: 'Back', exact: true }).click();

@@ -56,6 +56,30 @@ test('ShiJing reports the Runtime-selected ready App-local resource', () => {
   });
 });
 
+test('external AIConfig is ready only for the configured executor and target', () => {
+  const snapshot = localSnapshot();
+  snapshot.config.capabilities[0].route = {
+    oneofKind: 'external',
+    external: { executorRef: 'personal-executor', targetRef: 'reading-model' },
+  };
+  const executor = {
+    executorRef: 'personal-executor', displayName: 'My executor',
+    adapterKind: 'ollama', locality: 'lan', state: 'ready', reasons: [],
+  };
+  const target = {
+    ...executor, targetRef: 'reading-model', displayName: 'Reading model',
+    capabilityContract: 'text.generate', supportedFeatures: [],
+  };
+  snapshot.effectiveSelections[0].resource = { oneofKind: 'external', external: { executor, target } };
+  assert.deepEqual(projectShijingAIConfig(snapshot), { state: 'ready', route: 'external' });
+
+  target.targetRef = 'previous-model';
+  assert.deepEqual(projectShijingAIConfig(snapshot), { state: 'unavailable', reasonCode: 'ai-config-effective-ref-mismatch' });
+  target.targetRef = 'reading-model';
+  executor.executorRef = 'previous-executor';
+  assert.deepEqual(projectShijingAIConfig(snapshot), { state: 'unavailable', reasonCode: 'ai-config-effective-ref-mismatch' });
+});
+
 test('ShiJing keeps blocked and stale effective facts non-ready', () => {
   assert.deepEqual(projectShijingAIConfig(localSnapshot({ state: 'blocked' })), {
     state: 'blocked',

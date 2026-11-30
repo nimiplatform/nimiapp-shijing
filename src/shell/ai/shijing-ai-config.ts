@@ -2,7 +2,7 @@ import type { NimiAIConfigSnapshot } from '@nimiplatform/sdk/ai';
 
 export type ShijingAIConfigEvidence =
   | { readonly state: 'not-configured' }
-  | { readonly state: 'ready'; readonly route: 'local' | 'cloud' }
+  | { readonly state: 'ready'; readonly route: 'local' | 'cloud' | 'external' }
   | {
       readonly state: 'missing' | 'blocked' | 'unavailable';
       readonly reasonCode: string;
@@ -40,6 +40,16 @@ export function projectShijingAIConfig(
     return selection.resource?.oneofKind === 'cloud'
       && selection.resource.cloud.connector.connectorRef === intent.route.cloud.connectorRef
       ? { state: 'ready', route: 'cloud' }
+      : { state: 'unavailable', reasonCode: 'ai-config-effective-ref-mismatch' };
+  }
+  if (intent.route.oneofKind === 'external') {
+    const configured = intent.route.external;
+    const effective = selection.resource;
+    return effective?.oneofKind === 'external'
+      && effective.external.executor.executorRef === configured.executorRef
+      && effective.external.target.executorRef === configured.executorRef
+      && effective.external.target.targetRef === configured.targetRef
+      ? { state: 'ready', route: 'external' }
       : { state: 'unavailable', reasonCode: 'ai-config-effective-ref-mismatch' };
   }
   return { state: 'unavailable', reasonCode: 'ai-config-route-missing' };

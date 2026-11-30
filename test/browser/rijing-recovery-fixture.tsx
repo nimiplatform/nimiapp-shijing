@@ -6,6 +6,7 @@ import { NimiThemeProvider, TooltipProvider } from '@nimiplatform/kit/ui';
 import type { ShiJingSpace } from '../../src/domain/shijing-space.ts';
 import type { SaveResult } from '../../src/product/persistence/persistence-client.ts';
 import { InMemoryPersistenceAdapter } from '../../src/product/persistence/in-memory-adapter.ts';
+import { ShijingNavigationProvider } from '../../src/product/navigation/app-navigation.tsx';
 import { ShijingStoreProvider } from '../../src/product/state/shijing-store.tsx';
 import {
   RiJingGenerationProvider,
@@ -69,20 +70,22 @@ createRoot(document.getElementById('root')!).render(
   <I18nextProvider i18n={i18n}>
     <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
       <TooltipProvider>
-        <ShijingStoreProvider
-          snapshot={initial}
-          persistenceClient={persistence}
-          runtimeAiClient={runtimeAi}
-          openRuntimeAiRecovery={async (target) => {
-            observed.recoveryTargets.push(target);
-            if (observed.rejectNavigation) throw new Error('desktop_navigation_denied');
-          }}
-        >
-          <RiJingGenerationProvider activity={activity} onOpenRiJing={() => undefined}>
-            <GenerationStatus />
-            <div className="shijing-shell"><div className="shijing-shell__main"><RiJingTab /></div></div>
-          </RiJingGenerationProvider>
-        </ShijingStoreProvider>
+        <ShijingNavigationProvider>
+          <ShijingStoreProvider
+            snapshot={initial}
+            persistenceClient={persistence}
+            runtimeAiClient={runtimeAi}
+            openRuntimeAiRecovery={async (target) => {
+              observed.recoveryTargets.push(target);
+              if (observed.rejectNavigation) throw new Error('desktop_navigation_denied');
+            }}
+          >
+            <RiJingGenerationProvider activity={activity} onOpenRiJing={() => undefined}>
+              <GenerationStatus />
+              <div className="shijing-shell"><div className="shijing-shell__main"><RiJingTab /></div></div>
+            </RiJingGenerationProvider>
+          </ShijingStoreProvider>
+        </ShijingNavigationProvider>
       </TooltipProvider>
     </NimiThemeProvider>
   </I18nextProvider>,

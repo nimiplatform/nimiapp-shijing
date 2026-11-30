@@ -13,6 +13,7 @@
     "aiConfigChecking": "Checking model configuration",
     "aiConfigReadyLocal": "Local model ready",
     "aiConfigReadyCloud": "Cloud model ready",
+    "aiConfigReadyExternal": "External executor ready",
     "aiConfigNotConfigured": "Model not configured",
     "aiConfigMissing": "Selected model is missing",
     "aiConfigBlocked": "Selected model is blocked",

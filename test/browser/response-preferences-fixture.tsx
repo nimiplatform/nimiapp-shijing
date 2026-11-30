@@ -7,6 +7,7 @@ import type { ShiJingSpace } from '../../src/domain/shijing-space.ts';
 import type { SaveResult } from '../../src/product/persistence/persistence-client.ts';
 import { buildEmptyShiJingSpace } from '../../src/product/dev/initial-space.ts';
 import { InMemoryPersistenceAdapter } from '../../src/product/persistence/in-memory-adapter.ts';
+import { ShijingNavigationProvider } from '../../src/product/navigation/app-navigation.tsx';
 import { ShijingStoreProvider } from '../../src/product/state/shijing-store.tsx';
 import { ResponsePreferencesEditor } from '../../src/product/settings/response-preferences-editor.tsx';
 import { i18n } from '../../src/shell/i18n/index.js';
@@ -45,7 +46,9 @@ await i18n.changeLanguage('zh');
 createRoot(document.getElementById('root')!).render(
   <I18nextProvider i18n={i18n}>
     <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
-      <TooltipProvider><Fixture /></TooltipProvider>
+      <TooltipProvider>
+        <ShijingNavigationProvider><Fixture /></ShijingNavigationProvider>
+      </TooltipProvider>
     </NimiThemeProvider>
   </I18nextProvider>,
 );

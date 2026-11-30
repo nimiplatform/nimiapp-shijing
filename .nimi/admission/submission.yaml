@@ -4,7 +4,7 @@ version: 0.1.12
 profile: standalone
 npm_package_name: nimiapp-shijing
 cargo_package_name: nimiapp-shijing-shell
-tauri_identifier: ai.nimi.apps.nimi.shijing
+native_bundle_identifier: ai.nimi.apps.nimi.shijing
 package_author: Nimi Team
 submission_role: developer-submitted-input
 capability_contract_refs:

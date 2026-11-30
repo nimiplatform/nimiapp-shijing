@@ -1,8 +1,8 @@
 ## Hosted Web release
 
-ShiJing uses product ID `nimi.shijing` and slug `shijing`. Its intended introduction is `https://nimi.ai/apps/shijing`, and its Web release builds for `https://shijing.nimi.xyz/`. A protected `web-v<version>` tag builds the static `dist-web` directory, pins its code and lazy assets to that version, and publishes the exact ZIP with GitHub provenance. Opening the Web app from the public site requires a Registry maintainer to approve the concrete release and the platform to deploy it.
+ShiJing uses product ID `nimi.shijing` and slug `shijing`. Its public introduction is at `https://nimi.ai/apps/shijing`, and its hosted Web entry is `https://shijing.nimi.xyz/`. A protected `web-v<version>` tag builds the static `dist-web` directory, pins its code and lazy assets to that version, and publishes the exact ZIP with GitHub provenance. Opening the Web app from the public site requires a Registry maintainer to approve the concrete release and the platform to deploy it.
 
-The lockfile uses the public npm releases of SDK `0.24.0-rc.10`, Kit and its native packages `0.24.0-rc.16`, and App Tools `0.16.0-rc.9`. Run `pnpm install --frozen-lockfile`, `pnpm run check:platform` and `pnpm run build:web:release`. Runtime access requires Nimi login and first confirmation in Home. From an empty Web store, complete intake, save a usable 日镜 reading and then ask in 问镜. The model-configuration recovery action on the Web opens ShiJing's own AI settings.
+The lockfile uses the public npm releases of SDK `0.24.0-rc.13`, Kit and its native packages `0.24.0-rc.22`, App Tools `0.16.0-rc.20` and Nimi Coding `0.7.1`. Run `pnpm install --frozen-lockfile`, `pnpm run check:platform` and `pnpm run build:web:release`. Runtime access requires Nimi login and first confirmation in Home. From an empty Web store, complete intake, save a usable 日镜 reading and then ask in 问镜. The model-configuration recovery action on the Web opens ShiJing's own AI settings.
 
 ## Local cohort record — 2026-11-15
 
@@ -67,7 +67,7 @@ Current native acceptance: Windows launched through Desktop supervision with the
 
 - **严谨的排盘内核**：采用纯 TypeScript 实现的确定性算法引擎（`bazi_ganzhi_jieqi_dayun_v1`），精确计算干支、节气交节时刻与起运岁数，排盘结果严格可重现。
 - **富有文学温度的解读**：Nimi Runtime 调度的语言模型基于确定性排盘数据进行语义阐释，将生硬的术语转化为富有启发性的人生体悟。
-- **生辰隐私安全**：生辰数据、盘面记录与咨询对话均保存在本地受管存储中，已保存内容保留在本地。生成新的 AI 解读需所选模型能力可用；使用 Cloud 路由时，当次所需的排盘与提问上下文会发送给所选服务商。
+- **生辰隐私安全**：生辰数据、盘面记录与咨询对话均保存在本地受管存储中，已保存内容保留在本地。生成解读时，所选模型会收到当次所需的排盘与提问内容。Cloud 会把这些内容发送给所选服务商，External 则交给配置的外部执行器处理。
 
 ---
 
@@ -75,28 +75,28 @@ Current native acceptance: Windows launched through Desktop supervision with the
 
 | 层级 | 技术选型 | 说明 |
 | :--- | :--- | :--- |
-| **桌面宿主** | Desktop-supervised Electron | 原生窗口管理与受保护 Nimi 访问 |
+| **桌面宿主** | Nimi 共享受管桌面容器 | 由 Home 启动应用窗口并提供受保护的 Nimi 访问 |
 | **前端界面** | React 19 + Vite + Tailwind CSS | 基于 `@nimiplatform/kit` 打造的沉浸式新中式美学 |
 | **算法引擎** | Pure TypeScript (`src/product/astrology/`) | 确定性干支、节气与大运排盘流水线 |
-| **AI 调度** | `@nimiplatform/sdk` (`text.generate`) | 统一调用本地或云端语言模型 |
+| **AI 调度** | `@nimiplatform/sdk` (`text.generate`) | 通过所选 Local、Cloud 或 External 路由生成解读 |
 
 ---
 
 ## 本地开发与测试
 
 ### 环境要求
-- Node.js ≥ 24, pnpm ≥ 10
+- Node.js 24.22.3 至 24.x，pnpm 10.34.7
 - 运行中的 Nimi Desktop / Runtime 环境
 
 ### 启动开发
 
-> 当前 `0.1.11` 候选使用 SDK／Kit/native `0.23.0`、App Tools `0.15.0` 和 Nimi Coding `0.7.0`。`pnpm-workspace.yaml` 显式选用 `.nimi/local/packages/rc11` 中包含 Runtime 轻心跳协议和最新 bundled App ABI 的完整归档。干净开发环境需要取得这些实际归档，版本号相同不能替代相同源码产物。公开发布前需在组件发布后改为公共 registry 解析。下方历史发布验证只适用于当时记录的组合。
+> 本版本从公共 npm 安装依赖。锁定版本见本文开头和 `pnpm-lock.yaml`。历史验收记录注明了各自的版本组合。
 
 ```bash
 # 安装依赖
 pnpm install --frozen-lockfile
 
-# 启动桌面端监管的 Electron 开发环境
+# 从运行中的 Nimi Home 启动受管桌面应用
 pnpm dev
 ```
 
@@ -108,8 +108,8 @@ pnpm typecheck
 
 # 验证规范与打包
 pnpm exec nimi-app check --production
-pnpm exec nimi-app build --target windows-x86_64 --production
-pnpm exec nimi-app pack --target windows-x86_64 --production
+pnpm exec nimi-app build --target desktop-universal --production
+pnpm exec nimi-app pack --target desktop-universal --production
 ```
 
 ---

@@ -4,11 +4,11 @@ This document is a developer-submitted listing request. It is not an approval, r
 
 ## Developer Runbook
 
-ShiJing targets the Desktop-supervised Electron host with SDK `^0.21.0`, Kit `^0.21.0`, App Tools `^0.13.0`, and Nimi Coding `0.6.5`.
+ShiJing builds a `desktop-universal` payload for Nimi’s shared managed desktop carrier.
 
-The current source uses the published SDK 0.21.0, Kit/native 0.21.0, App Tools 0.13.0, and Nimi Coding 0.6.5. Dependencies resolve directly from public registries without local archive overrides. Run `pnpm install --frozen-lockfile` to install the locked versions.
+The lockfile selects the public npm packages for SDK, Kit, App Tools and Nimi Coding. Use Node 24.22.3 or later in the 24.x series and the pnpm version declared in `package.json`.
 
-Install dependencies and start protected local development in the Electron host (`pnpm dev` runs `nimi-app dev --shell electron`; `pnpm dev:shell` runs `nimi-app dev`):
+With Nimi Home and its Runtime running, install the locked dependencies and open the protected desktop App.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -32,7 +32,7 @@ pnpm exec nimi-app build --target desktop-universal --production
 pnpm exec nimi-app pack --target desktop-universal --production
 ```
 
-Current App Tools schemas may retain `cargo_package_name` and `tauri_identifier` metadata fields; they do not select the shell or provide a Tauri runtime path.
+App Tools records `native_bundle_identifier` in the admission submission and generated identity. The build profile selects the desktop carrier.
 
 ## Submission Inputs
 

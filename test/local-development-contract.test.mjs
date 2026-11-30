@@ -38,10 +38,10 @@ test('manifest declares App Access with the minimal domain set on the shared man
   assert.match(buildProfile, /^\s{4}payload_path: dist\/renderer$/m);
   assert.match(buildProfile, /^\s{4}runtime_entry: payload\/index\.html$/m);
   assert.match(appIdentity, /^app_id: nimi\.shijing$/m);
-  assert.match(appIdentity, /^tauri_identifier: ai\.nimi\.apps\.nimi\.shijing$/m);
+  assert.match(appIdentity, /^native_bundle_identifier: ai\.nimi\.apps\.nimi\.shijing$/m);
   assert.match(submission, /^app_id: nimi\.shijing$/m);
   assert.match(submission, /^profile: standalone$/m);
-  assert.match(submission, /^tauri_identifier: ai\.nimi\.apps\.nimi\.shijing$/m);
+  assert.match(submission, /^native_bundle_identifier: ai\.nimi\.apps\.nimi\.shijing$/m);
   assert.equal(existsSync(new URL('../.nimi/scaffold.lock.json', import.meta.url)), false);
   assert.equal(existsSync(new URL('../src-electron', import.meta.url)), false);
   assert.equal(packageJson.scripts.dev, 'nimi-app dev --shell electron');

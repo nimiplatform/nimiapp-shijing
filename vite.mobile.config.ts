@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig } from 'vite';
 import base from './vite.config.js';
-import { mobileAccess } from './capacitor.config';
+import { mobileAccess } from './capacitor.config.ts';
 
 export default defineConfig(mergeConfig(base, {
   plugins: [{
