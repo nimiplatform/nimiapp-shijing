@@ -6,8 +6,10 @@
     flex-direction: column;
   }
 
-  .shijing-hejing__toolbar-actions {
-    width: 100%;
+  .shijing-hejing__reading-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "overview" "action" "patterns" "recent";
+    gap: 28px;
   }
 
   .shijing-hejing__expression-grid,
@@ -15,21 +17,6 @@
     grid-template-columns: 1fr;
   }
 
-  .shijing-hejing .shijing-hejing__empty-values {
-    grid-template-columns: 1fr;
-    padding-top: 0;
-  }
-
-  .shijing-hejing__empty-value,
-  .shijing-hejing__empty-value:first-child,
-  .shijing-hejing__empty-value:last-child {
-    padding: 18px 0;
-  }
-
-  .shijing-hejing__empty-value + .shijing-hejing__empty-value {
-    border-left: 0;
-    border-top: 1px solid var(--hejing-line);
-  }
 }
 
 @media (max-width: 760px) {
@@ -38,7 +25,7 @@
   }
 
   .shijing-hejing .shijing-hejing__card {
-    padding: 18px;
+    padding: 0;
   }
 
   .shijing-hejing__controls {
@@ -60,8 +47,7 @@
     gap: 6px;
   }
 
-  .shijing-hejing__toolbar-actions .is-ghost,
-  .shijing-hejing .shijing-hejing__toolbar-actions .shijing-import-to-consultation {
+  .shijing-hejing__toolbar-actions .is-ghost {
     padding: 7px 11px;
     font-size: 12.5px;
   }
@@ -84,15 +70,18 @@
     grid-row: 1;
   }
 
-  .shijing-hejing__empty-visual .shijing-hejing__empty-venn {
-    max-width: 320px;
-  }
 }
 
 @media (max-width: 460px) {
-  .shijing-hejing__type-tabs > span {
-    width: 100%;
-  }
+  .shijing-shell[data-active-tab="hejing"] .shijing-primary-tabbar { gap: 0; }
+  .shijing-shell[data-active-tab="hejing"] .shijing-primary-tabbar button { flex: 1; min-width: 0; padding-inline: 4px; }
+  .shijing-hejing__type-tabs > span { display: none; }
+  .shijing-hejing__type-tabs { justify-content: space-between; }
+  .shijing-hejing__type-tabs button { padding: 8px 12px; }
+  .shijing-hejing__pattern-detail { padding-left: 0; }
+  .shijing-hejing .shijing-hejing__action-section { padding: 20px; }
+  .shijing-hejing__reading-nav { gap: 8px; }
+  .shijing-hejing__view-switch { gap: 18px; }
 
   .shijing-hejing__toolbar-meta {
     flex-direction: column;

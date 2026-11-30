@@ -1,7 +1,9 @@
 import type { MirrorKind } from '../../domain/mirror-scope.ts';
 import type { Reading } from '../../domain/reading.ts';
 import type { MethodProfileId } from '../../domain/algorithm.ts';
-import { inputsSummaryExpired } from '../astrology/inputs-summary-expiry.ts';
+import type { ShiJingSpace } from '../../domain/shijing-space.ts';
+import { inputsSummaryExpired, inputsSummaryStaleForSpace } from '../astrology/inputs-summary-expiry.ts';
+import { relationshipNatalMirrorScopeForToday } from './mirror-scope-helpers.ts';
 
 const DEFAULT_SOURCE_MIRROR_KINDS: readonly MirrorKind[] = ['rijing', 'yuejing', 'nianjing'];
 
@@ -25,6 +27,20 @@ function uniqueInOrder(ids: readonly string[]): string[] {
 
 function freshEnough(reading: Reading, now: Date): boolean {
   return !inputsSummaryExpired(reading, now);
+}
+
+export function importedRelationshipSources(space: ShiJingSpace, importedIds: readonly string[], now: Date) {
+  return importedIds.flatMap((id) => {
+    const reading = space.readings.find((item) => item.id === id);
+    if (reading?.mirror_scope.kind !== 'relationship_natal') return [];
+    const { related_person_ref } = reading.mirror_scope;
+    const stale = inputsSummaryStaleForSpace({
+      reading, space, now,
+      expected_mirror_scope: relationshipNatalMirrorScopeForToday(related_person_ref, now),
+    });
+    const person = space.persons.find((item) => item.id === related_person_ref.id);
+    return [{ id, name: person?.display_name, date: reading.created_at.slice(0, 10), stale }];
+  });
 }
 
 function latestFreshReadingForKind(

@@ -61,18 +61,18 @@ test('MingJing no longer renders the relationship HePan module', () => {
   assert.doesNotMatch(mingjingTabSource, /relationshipNatalMirrorScopeForToday/u);
 });
 
-test('HeJing renders the pattern-reading sections in the admitted order', () => {
+test('HeJing brings the next action forward before detailed patterns', () => {
   const order = [
     '<HeJingOverviewSection',
+    '<HeJingActionSection',
     '<HeJingPatternsSection',
     '<HeJingRecentSection',
-    '<HeJingActionSection',
   ].map((marker) => {
     const index = hejingTabSource.indexOf(marker);
     assert.notEqual(index, -1, `missing ${marker}`);
     return index;
   });
-  assert.deepEqual([...order].sort((a, b) => a - b), order, 'sections must render in proposal order');
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'overview and action precede optional detail');
 });
 
 test('HeJing recent section renders only when deterministic evidence admits a window', () => {
@@ -159,10 +159,11 @@ test('HeJing toolbar shows person, relation label, method and generation status 
   assert.match(hejingTabSource, /copy\.recordEntry/u);
 });
 
-test('HeJing consultation entry wires the current reading into ImportToShiJingButton when fresh', () => {
-  assert.match(hejingTabSource, /import \{ ImportToShiJingButton \} from '\.\/shared\/import-to-shijing-button\.tsx'/u);
-  assert.match(hejingTabSource, /relationshipReading && !readingStale \? \(\s*<ImportToShiJingButton readingId=\{relationshipReading\.id\} \/>/u);
-  assert.match(hejingTabSource, /inputsSummaryExpired\(relationshipReading, new Date\(\)\)/u);
+test('HeJing consultation imports a fresh reading and opens an unsent question', () => {
+  assert.match(hejingTabSource, /if \(isCurrentReadingStale\(new Date\(\)\)\)/u);
+  assert.match(hejingTabSource, /dispatch\(\{ type: 'shijing\/import-source-reading', reading_id: relationshipReading\.id \}\)/u);
+  assert.match(hejingTabSource, /navigation\.open\(\{ id: 'shijing', newQuestion: true \}\)/u);
+  assert.match(hejingTabSource, /inputsSummaryStaleForSpace\(/u);
   assert.doesNotMatch(hejingTabSource, /handleChat/u);
   assert.doesNotMatch(hejingContentSource, /chatStatus/u);
 });
@@ -207,7 +208,7 @@ test('HeJing patterns_unavailable failure keeps the typed banner plus evidence g
 });
 
 test('HeJing tab carries the HeJing workbench authority marker', () => {
-  assert.match(hejingTabSource, /\/\/ @nimi-authority: rule\.shijing\.ia\.r009\n/u);
+  assert.match(hejingTabSource, /\/\/ @nimi-authority: rule\.shijing\.ia\.r009\r?\n/u);
 });
 
 test('HeJing copy avoids fate claims, invented shared history and improvement promises', () => {
@@ -229,10 +230,10 @@ test('HeJing pending preview cards describe the pattern-reading sections', () =>
 
 test('HeJing styles carry no radar, metric, quarter or focus selectors and stay responsive', () => {
   assert.doesNotMatch(hejingStyles, /radar|metric|quarter|timeline|focus-grid|__ways|__index-body/u);
-  assert.match(cssBlock('.shijing-hejing'), /max-width:\s*1120px/);
-  assert.match(cssBlock('.shijing-hejing'), /gap:\s*22px/);
+  assert.match(cssBlock('.shijing-hejing'), /max-width:\s*1240px/);
+  assert.match(cssBlock('.shijing-hejing'), /gap:\s*16px/);
   assert.match(cssBlock('.shijing-hejing__toolbar'), /display:\s*flex/);
-  assert.match(cssBlock('.shijing-hejing__pattern-list'), /display:\s*flex/);
+  assert.match(cssBlock('.shijing-hejing .shijing-hejing__pattern-list'), /display:\s*flex/);
   assert.match(cssBlock('.shijing-hejing__track-item'), /display:\s*grid/);
   assert.match(cssBlock('.shijing-hejing .shijing-hejing__action-phrase'), /border-left:\s*3px solid/);
   assert.match(hejingStyles, /@media\s*\(max-width:\s*960px\)/);

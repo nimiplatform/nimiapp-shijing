@@ -37,7 +37,7 @@ test('HeJing toolbar pairs person context with one subtle action group', () => {
   assert.match(toolbar, /justify-content:\s*space-between/);
 
   const statusGenerated = cssBlock(".shijing-hejing__toolbar-status[data-state='generated']");
-  assert.match(statusGenerated, /var\(--hejing-green-soft\)/);
+  assert.match(statusGenerated, /var\(--hejing-ink3\)/);
   const statusStale = cssBlock(".shijing-hejing__toolbar-status[data-state='stale']");
   assert.match(statusStale, /var\(--hejing-red-soft\)/);
 });

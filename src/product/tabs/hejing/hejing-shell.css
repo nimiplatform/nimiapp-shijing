@@ -1,18 +1,8 @@
-/* HeJing relationship mirror — shell, control bar, section heads, footer,
- * and the collapsed 命理依据 drawer.
- *
- * The page is a relationship understanding & management surface: very light
- * teal-green field, white/warm-white cards, ~20px radii, soft shadows. Rich
- * selectors are scoped under `.shijing-hejing` so they out-specify the shared
- * `.shijing-tab` element baselines. */
+/* HeJing uses an open reading surface with one distinct action area.
+ * Scope selectors against shared tab element styles. */
 
 .shijing-shell[data-active-tab="hejing"] {
-  background:
-    radial-gradient(ellipse 70% 55% at 0% 0%, rgba(167, 215, 192, 0.5), transparent 60%),
-    radial-gradient(ellipse 60% 50% at 100% 5%, rgba(200, 228, 212, 0.45), transparent 55%),
-    radial-gradient(ellipse 65% 55% at 100% 100%, rgba(244, 238, 222, 0.5), transparent 60%),
-    radial-gradient(ellipse 60% 55% at 0% 100%, rgba(180, 222, 200, 0.36), transparent 55%),
-    linear-gradient(160deg, #f4f8f4 0%, #eef4ef 100%);
+  background: #fafbf8;
 }
 
 .shijing-shell[data-active-tab="hejing"] .shijing-topbar {
@@ -40,7 +30,7 @@
   --hejing-red-soft: rgba(184, 105, 79, 0.14);
   --hejing-ink: #1c2b24;
   --hejing-ink2: #54655c;
-  --hejing-ink3: #8b988f;
+  --hejing-ink3: #68766e;
   --hejing-line: rgba(28, 43, 36, 0.08);
   --hejing-card: #ffffff;
   --hejing-card-border: rgba(28, 43, 36, 0.07);
@@ -48,12 +38,12 @@
   --hejing-font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
 
   width: 100%;
-  max-width: 1120px;
+  max-width: 1240px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  padding: 12px clamp(18px, 4vw, 44px) 44px;
+  gap: 16px;
+  padding: 16px clamp(20px, 4vw, 48px) 40px;
   box-sizing: border-box;
   color: var(--hejing-ink);
 }
@@ -173,11 +163,12 @@
 
 .shijing-hejing .shijing-hejing__card {
   border: 1px solid var(--hejing-card-border);
-  border-radius: 20px;
-  background: var(--hejing-card);
-  box-shadow: var(--hejing-shadow);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
   box-sizing: border-box;
-  padding: 22px 24px;
+  padding: 0;
 }
 
 .shijing-hejing__section-head {
@@ -242,14 +233,13 @@
 
 .shijing-hejing .shijing-hejing__head-action.is-solid {
   border-color: transparent;
-  background: linear-gradient(140deg, var(--hejing-acc-mid), var(--hejing-acc-deep));
+  background: var(--hejing-acc-deep);
   color: #fff;
-  box-shadow: 0 12px 24px -16px rgba(21, 64, 50, 0.6);
+  box-shadow: none;
 }
 
 .shijing-hejing .shijing-hejing__head-action.is-solid:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 16px 28px -16px rgba(21, 64, 50, 0.66);
+  background: var(--hejing-acc);
 }
 
 /* Status + unsupported + footer ------------------------------------------- */
@@ -296,8 +286,9 @@
 }
 
 .shijing-hejing__footer {
-  padding: 4px 14px 0;
-  text-align: center;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--hejing-line);
+  text-align: left;
 }
 
 .shijing-hejing__footer p {
@@ -305,3 +296,74 @@
   font-size: 13px;
   line-height: 1.7;
 }
+
+.shijing-hejing__reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas: "overview action" "patterns action" "recent action";
+  gap: 28px 40px;
+  align-items: start;
+}
+.shijing-hejing__overview-section { grid-area: overview; }
+.shijing-hejing__patterns-section { grid-area: patterns; }
+.shijing-hejing__recent-section { grid-area: recent; }
+.shijing-hejing__action-section { grid-area: action; }
+.shijing-hejing .shijing-hejing__section { min-width: 0; }
+.shijing-hejing .shijing-hejing__section-icon { display: none; }
+.shijing-hejing .shijing-hejing__section-title {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--hejing-ink2);
+}
+.shijing-hejing .shijing-hejing__section-note {
+  margin: 0 0 16px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--hejing-ink3);
+}
+.shijing-hejing .shijing-hejing__head-action { border-radius: 8px; min-height: 40px; }
+.shijing-hejing .shijing-hejing__add-person {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  background: transparent;
+  border: 0;
+  color: var(--hejing-acc-deep);
+  font-size: 13px;
+  cursor: pointer;
+}
+.shijing-hejing .shijing-hejing__object-select .sjp-select-trigger { border-radius: 8px; }
+.shijing-hejing .shijing-hejing__type-tabs button {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 6px;
+  color: var(--hejing-ink2);
+}
+.shijing-hejing .shijing-hejing__type-tabs button[data-active] {
+  background: var(--hejing-green-soft);
+  color: var(--hejing-acc-deep);
+}
+.shijing-hejing .shijing-hejing__type-tabs button:hover:not(:disabled) { background: #eaf0e9; }
+.shijing-hejing button:disabled { cursor: not-allowed; opacity: .55; }
+.shijing-hejing button:focus-visible,
+.shijing-hejing summary:focus-visible {
+  outline: 2px solid var(--hejing-acc);
+  outline-offset: 4px;
+}
+.shijing-hejing p, .shijing-hejing dd, .shijing-hejing h1,
+.shijing-hejing h2, .shijing-hejing h3 { overflow-wrap: anywhere; }
+
+.shijing-hejing .shijing-hejing__category-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 80px 20px;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.shijing-hejing .shijing-hejing__category-empty h1 { margin: 0; font-size: 24px; font-family: var(--hejing-font-serif); }
+.shijing-hejing .shijing-hejing__category-empty p { margin: 0; max-width: 42ch; color: var(--hejing-ink2); line-height: 1.8; }
+.shijing-shell[data-active-tab="hejing"] .shijing-primary-tabbar button { white-space: nowrap; }

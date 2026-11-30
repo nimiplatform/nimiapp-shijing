@@ -43,6 +43,7 @@ export interface HeJingRecordDialogProps {
   // When set, the dialog edits this record instead of creating a new one.
   readonly editing: EventMemory | null;
   readonly onClose: () => void;
+  readonly onSaved?: (recordId: string) => void;
 }
 
 export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
@@ -51,6 +52,7 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
   const [draft, setDraft] = useState('');
   const [draftDate, setDraftDate] = useState(dailyMirrorScopeForToday().date);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!props.open) return;
@@ -61,7 +63,7 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
 
   async function save() {
     const body = draft.trim();
-    if (body.length === 0) return;
+    if (body.length === 0 || !draftDate || saving) return;
     const memory: EventMemory = props.editing
       ? {
           ...props.editing,
@@ -87,18 +89,21 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
       setError(detail);
       return;
     }
+    setSaving(true);
     const persistence = await replace_snapshot(outcome.next_space);
+    setSaving(false);
     if (!persistenceWriteSucceeded(persistence)) {
       setError(persistence.kind === 'error' ? persistence.error.kind : persistence.kind);
       return;
     }
     nimiToast.success(props.editing ? copy.recordUpdatedToast : copy.recordSavedToast);
     props.onClose();
+    props.onSaved?.(memory.id);
   }
 
   return (
-    <Dialog open={props.open} onOpenChange={(open) => { if (!open) props.onClose(); }}>
-      <DialogContent className="shijing-hejing-record" onClose={props.onClose}>
+    <Dialog open={props.open} onOpenChange={(open) => { if (!open && !saving) props.onClose(); }}>
+      <DialogContent className="shijing-hejing-record" onClose={() => { if (!saving) props.onClose(); }}>
         <DialogHeader>
           <DialogTitle>
             {props.editing ? copy.recordDialogEditTitle : copy.recordDialogTitle}
@@ -114,6 +119,7 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
             <span className="shijing-hejing-record__label">{copy.recordDialogDateLabel}</span>
             <input
               type="date"
+              disabled={saving}
               value={draftDate}
               aria-label={copy.recordDialogDateLabel}
               onChange={(e) => setDraftDate(e.currentTarget.value)}
@@ -123,6 +129,7 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
             <span className="shijing-hejing-record__label">{copy.recordDialogBodyLabel}</span>
             <textarea
               value={draft}
+              disabled={saving}
               rows={4}
               placeholder={copy.recordDialogBodyPlaceholder}
               aria-label={copy.recordDialogBodyLabel}
@@ -141,16 +148,16 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
         </DialogBody>
         <DialogFooter>
           <div className="shijing-hejing-record__actions">
-            <button type="button" className="shijing-hejing-record__cancel" onClick={props.onClose}>
+            <button type="button" className="shijing-hejing-record__cancel" onClick={props.onClose} disabled={saving}>
               {copy.recordDialogCancel}
             </button>
             <button
               type="button"
               className="shijing-hejing-record__save"
-              disabled={draft.trim().length === 0}
+              disabled={draft.trim().length === 0 || !draftDate || saving}
               onClick={() => void save()}
             >
-              {copy.recordDialogSave}
+              {saving ? copy.recordSaving : copy.recordDialogSave}
             </button>
           </div>
         </DialogFooter>

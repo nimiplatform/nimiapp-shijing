@@ -3,6 +3,10 @@ import type { HeJingSurfaceCopy } from '../schema/hejing-surface.ts';
 export const EN_HEJING_SURFACE_COPY: HeJingSurfaceCopy = {
   relationshipTypes: [{ id: 'partner', label: 'Partner' }, { id: 'family', label: 'Family' }, { id: 'parent_child', label: 'Parent and child' }, { id: 'friend', label: 'Friend' }, { id: 'collaboration', label: 'Collaboration' }],
   relationshipDefaultLabel: 'Relationship', relationshipTypeLabel: (label) => `${label} relationship`,
+  addPersonEntry: 'Add person', consultEntry: 'Ask about this reading',
+  patternsHint: 'Find a familiar situation, then explore how each of you might feel and respond.',
+  actionMoreLabel: 'Why try it · What to notice', recordSaving: 'Saving…',
+  consultImported: (name) => `Your relationship reading with ${name} is included. Write your question to continue.`,
   workspace: { selector: (name) => `Me + ${name}`, headline: (name) => `My relationship mirror with ${name}`, self: 'Me', other: 'Them', selfRole: 'Self', disclaimer: "Compares your birth data with another person's to highlight dynamics worth observing. Your real-life records remain the true basis for understanding the relationship." },
   eyebrow: 'TWO CHARTS · ONE MIRROR', mirrorBadge: 'Relationship', relationshipType: 'Relationship type', selectorTitle: "Related person", selectAria: "Switch related person", addPersonDialogTitle: "Add a related person",
   methodLabel: 'Calculation method', statusLabel: 'Data and generation status', statusPending: 'Not generated', statusStale: 'Inputs changed or expired · regenerate', statusGenerated: (year, date) => `Generated · ${year} anchor · ${date}`,
@@ -30,16 +34,6 @@ export const EN_HEJING_SURFACE_COPY: HeJingSurfaceCopy = {
   patternUnsupportedTitle: "Relationship patterns are not available for this method", patternUnsupportedBody: 'Interaction patterns currently support BaZi only. This method can generate a natal reading but cannot borrow another method’s relationship rules.', patternUnsupportedHint: 'Select BaZi in Settings, then return to generate a relationship reading.',
   unsupportedMethodTitle: "This calculation method does not support relationship readings", unsupportedMethodBody: 'Relationship readings require declared relationship_hepan support. Select a supported calculation method first.',
   patternFailureGuidance: 'No grounded interaction patterns could be selected. Check both birth dates, times, and locations; if they are correct, the current evidence does not support a pattern reading.',
-  emptyTypeTitle: (type) => `No ${type.toLowerCase()} mirror yet`, emptyTypeBody: (type) => `Add a ${type.toLowerCase()} profile to explore your birth data alongside theirs.`, emptyTypeAction: (type) => `Create ${type.toLowerCase()} mirror +`,
-  emptyTypeDisclaimer: "Uses your profile and one other person's—no social graphs, customer profiling, or CRM-style relationship tracking.",
-  empty: {
-    title: 'See the rhythm between you and them', lead: "Birth data offers interaction hypotheses to test in real life, helping you spot friction early and pick one practical step to try next.", startCta: 'Create your first relationship mirror', existingCta: 'Choose an existing profile',
-    steps: ['Choose a relationship type', 'Enter birth data', 'Generate a relationship reading'], valueAria: 'What a relationship mirror can show',
-    valueCards: [
-      { id: 'overview', index: '01', title: 'Relationship overview', body: "A summary of key patterns—without scores, ratings, or fixed outcomes." },
-      { id: 'patterns', index: '02', title: 'Interaction patterns', body: 'Possible tendencies, situations to observe, signals, and nearby evidence.' },
-      { id: 'action', index: '03', title: 'One thing to try', body: "A practical next step—complete with context, how to approach it, words you can use, and what response to watch for." },
-    ],
-    visualSelf: 'Me', visualMirror: 'Together', visualOther: 'Them', privacy: 'Profiles are used for this relationship reading, saved locally, and can be edited or deleted.',
-  },
+  emptyTypeTitle: (type) => `No ${type.toLowerCase()} mirror yet`, emptyTypeBody: (type) => `Add a ${type.toLowerCase()} profile to explore your birth data alongside theirs.`,
+  emptyTypeDisclaimer: "Birth data offers observations to check against your own experiences. Real interactions remain the basis for understanding your relationship.",
 };

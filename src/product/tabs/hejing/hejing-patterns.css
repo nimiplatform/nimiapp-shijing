@@ -5,10 +5,10 @@
 
 /* 区域二 主要相处模式 --------------------------------------------------------- */
 
-.shijing-hejing__pattern-list {
+.shijing-hejing .shijing-hejing__pattern-list {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -22,16 +22,38 @@
 }
 
 .shijing-hejing__pattern + .shijing-hejing__pattern {
-  padding-top: 22px;
+  padding-top: 0;
   border-top: 1px solid var(--hejing-line);
 }
 
+.shijing-hejing__pattern-disclosure { width: 100%; }
 .shijing-hejing__pattern-head {
-  display: flex;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
   align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 14px;
+  padding: 20px 0;
+  cursor: pointer;
+  list-style: none;
 }
+.shijing-hejing__pattern-head::-webkit-details-marker { display: none; }
+.shijing-hejing__pattern-preview { display: grid; gap: 8px; min-width: 0; }
+.shijing-hejing__scenario-preview {
+  color: var(--hejing-ink2);
+  font-size: 13px;
+  line-height: 1.8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.shijing-hejing__pattern-caret svg { width: 17px; height: 17px; }
+.shijing-hejing__pattern-caret { color: var(--hejing-acc); transition: transform .15s; }
+.shijing-hejing__pattern-disclosure[open] > summary .shijing-hejing__pattern-caret { transform: rotate(90deg); }
+.shijing-hejing__pattern-disclosure[open] > summary .shijing-hejing__scenario-preview { display: none; }
+.shijing-hejing__pattern-disclosure[open] > summary .shijing-hejing__pattern-name { color: var(--hejing-acc-deep); }
+.shijing-hejing__pattern-detail { display: grid; gap: 22px; padding: 0 0 24px 38px; }
+.shijing-hejing__pattern-head:hover .shijing-hejing__pattern-name { color: var(--hejing-acc); }
 
 .shijing-hejing__pattern-rank {
   flex: 0 0 auto;
@@ -45,7 +67,7 @@
   margin: 0;
   color: var(--hejing-ink);
   font-family: var(--hejing-font-serif);
-  font-size: 17.5px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.4;
 }
@@ -60,8 +82,8 @@
 .shijing-hejing__tendency {
   margin: 0;
   padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(61, 122, 90, 0.05);
+  border-radius: 6px;
+  background: rgba(61, 122, 90, 0.04);
 }
 
 .shijing-hejing__tendency[data-side='related'] {
@@ -356,3 +378,26 @@
   font-weight: 600;
   line-height: 1.7;
 }
+
+.shijing-hejing .shijing-hejing__action-section {
+  padding: 24px;
+  background: #eff3ec;
+  border-radius: 10px;
+  gap: 16px;
+}
+.shijing-hejing .shijing-hejing__action-section .shijing-hejing__section-title { font-family: var(--hejing-font-serif); font-size: 20px; line-height: 1.6; color: var(--hejing-acc-deep); }
+.shijing-hejing .shijing-hejing__action-block h3 { font-size: 12px; color: var(--hejing-ink3); font-weight: 500; }
+.shijing-hejing .shijing-hejing__action-block p { font-size: 14px; color: var(--hejing-ink); }
+.shijing-hejing .shijing-hejing__action-phrase { background: rgba(255,255,255,.7); font-size: 16px; font-weight: 500; border-radius: 0 4px 4px 0; }
+.shijing-hejing__action-more { margin-top: 20px; }
+.shijing-hejing__action-more summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--hejing-acc-deep); font-size: 12px; cursor: pointer; list-style: none; min-height: 32px; }
+.shijing-hejing__action-more summary::-webkit-details-marker { display: none; }
+.shijing-hejing__action-more summary svg { width: 14px; height: 14px; }
+.shijing-hejing__action-more[open] summary svg { transform: rotate(90deg); }
+.shijing-hejing__action-more .shijing-hejing__action-block { margin-top: 16px; }
+.shijing-hejing__next-actions { display: grid; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(28,43,36,.12); }
+.shijing-hejing .shijing-hejing__next-actions p { margin: 0; font-size: 12px; color: var(--hejing-ink2); line-height: 1.7; }
+.shijing-hejing__next-actions .shijing-hejing__head-action { justify-content: center; }
+.shijing-hejing .shijing-hejing__consult { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px; background: transparent; border: 0; color: var(--hejing-acc-deep); font-size: 13px; cursor: pointer; }
+.shijing-hejing__consult svg { width: 14px; height: 14px; }
+.shijing-hejing .shijing-hejing__recent-section { border-top: 1px solid var(--hejing-line); padding-top: 22px; }

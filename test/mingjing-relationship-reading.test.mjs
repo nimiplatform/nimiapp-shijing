@@ -7,6 +7,7 @@ import { validateMirrorOutput } from '../src/contracts/mirror-output-validator.t
 import { validateReading } from '../src/contracts/reading-validator.ts';
 import { buildAstrologyFeatureSnapshot } from '../src/product/astrology/build-feature-snapshot.ts';
 import { generateReading } from '../src/product/astrology/generate-reading.ts';
+import { importedRelationshipSources } from '../src/product/tabs/shijing-source-readings.ts';
 import { generateMingJingRelationshipOutput } from '../src/product/astrology/mingjing-relationship-generator.ts';
 import { localWallClockToUtcInstant } from '../src/product/astrology/local-wall-clock.ts';
 import { runtimeAiWordingPatchAppliedSource } from '../src/product/astrology/runtime-ai-client.ts';
@@ -345,6 +346,31 @@ test('generateReading succeeds for BaZi relationship_natal and produces the new-
   assert.equal(result.reading.inputs_summary.method_profile.id, 'bazi_ziping_v1');
   assert.equal(result.reading.output.output_kind, 'relationship_hepan');
   assert.equal(validateReading(result.reading).ok, true, JSON.stringify(validateReading(result.reading)));
+});
+
+test('consultation keeps an imported relationship reading identifiable when its evidence becomes stale', async () => {
+  const now = new Date('2026-12-31T12:00:00Z');
+  const space = relationshipSpaceWithMethod('bazi_ziping_v1');
+  const result = await generateReading(
+    { ...generateReadingInput(space), created_at: now.toISOString() },
+    { runtime_ai_client: relationshipRuntimeClient(), now },
+  );
+  assert.equal(result.ok, true, JSON.stringify(result));
+  const saved = { ...space, readings: [result.reading] };
+  const ids = [result.reading.id];
+  const [source] = importedRelationshipSources(saved, ids, now);
+  assert.equal(source.stale, false);
+  assert.equal(source.name, 'Alice');
+
+  const corrected = structuredClone(saved);
+  corrected.persons[0].natal_inputs = natalAt('1992-11-05', '19:10', 'female');
+  assert.deepEqual(importedRelationshipSources(corrected, ids, now), [{ ...source, stale: true }]);
+  const preferences = structuredClone(saved);
+  preferences.settings.response_preferences.language = 'en';
+  assert.deepEqual(importedRelationshipSources(preferences, ids, now), [{ ...source, stale: true }]);
+  const newYearInShanghai = new Date('2026-12-31T16:00:00Z');
+  assert.deepEqual(importedRelationshipSources(saved, ids, newYearInShanghai), [{ ...source, stale: true }]);
+  assert.deepEqual(importedRelationshipSources(corrected, [], now), []);
 });
 
 test('generateReading ends in typed patterns_unavailable for Ziwei and QiZheng relationship_natal', async () => {

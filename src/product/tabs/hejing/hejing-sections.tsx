@@ -1,12 +1,8 @@
 import { useProductCopy } from '../../i18n/copy.ts';
-// HeJing (合镜) ready-state sections — pattern-reading redesign.
-//
-// Render tree order (proposal §3): 关系概览 → 主要相处模式 → 近期变化(仅有依据时)
-// → 下一次,可以试这一件事. Every section renders the admitted
-// MingJingRelationshipMirrorOutput fields verbatim; evidence_summary and the
-// per-pattern 解读依据 stay deterministic text, never re-worded here.
+// Reading content stays verbatim. Progressive disclosure changes presentation,
+// never the deterministic rank, evidence, or meaning of the generated reading.
 
-import type { ReactNode, Ref } from 'react';
+import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 
 import type {
   MingJingRelationshipAction,
@@ -187,6 +183,7 @@ export function HeJingOverviewSection({
 
 // --- 区域二 主要相处模式 -----------------------------------------------------
 
+// @nimi-authority: rule.shijing.ia.r009
 function HeJingPatternItem({
   pattern,
   relatedName,
@@ -202,88 +199,94 @@ function HeJingPatternItem({
   const basis = relationshipPatternRuleBasis(pattern.rule_ref);
   return (
     <li className="shijing-hejing__pattern" data-pattern-id={pattern.pattern_id}>
-      <header className="shijing-hejing__pattern-head">
-        <span className="shijing-hejing__pattern-rank">{copy.patternRankLabel(pattern.rank)}</span>
-        <h3 className="shijing-hejing__pattern-name">{pattern.name}</h3>
-      </header>
-
-      <dl className="shijing-hejing__tendencies">
-        <div className="shijing-hejing__tendency" data-side="self">
-          <dt>{copy.selfTendencyLabel}</dt>
-          <dd>{pattern.self_tendency}</dd>
-        </div>
-        <div className="shijing-hejing__tendency" data-side="related">
-          <dt>{relatedName}</dt>
-          <dd>{pattern.related_tendency}</dd>
-        </div>
-      </dl>
-
-      <div className="shijing-hejing__pattern-block">
-        <h4>{copy.scenarioLabel}</h4>
-        <p>{pattern.scenario}</p>
-      </div>
-
-      <div className="shijing-hejing__expression-grid">
-        <div className="shijing-hejing__pattern-block" data-kind="aligned">
-          <h4>{copy.alignedLabel}</h4>
-          <p>{pattern.aligned_expression}</p>
-        </div>
-        <div className="shijing-hejing__pattern-block" data-kind="friction">
-          <h4>{copy.frictionLabel}</h4>
-          <p>{pattern.friction_expression}</p>
-        </div>
-      </div>
-
-      <div className="shijing-hejing__pattern-block">
-        <h4>{copy.signalsLabel}</h4>
-        <ul className="shijing-hejing__signals">
-          {pattern.signals.map((signal) => (
-            <li key={signal}>{signal}</li>
-          ))}
-        </ul>
-      </div>
-
-      <footer className="shijing-hejing__pattern-foot">
-        <button
-          type="button"
-          className="shijing-hejing__pattern-record"
-          onClick={onRecord}
-        >
-          {ICONS.pencil}
-          {copy.recordPatternEntry}
-        </button>
-        <details className="shijing-hejing__basis">
-          <summary>
-            <span className="shijing-hejing__basis-summary">
-              {ICONS.basis}
-              {copy.basisDrawerLabel}
-            </span>
-            <span className="shijing-hejing__basis-caret" aria-hidden>
-              {ICONS.chevron}
-            </span>
-          </summary>
-          <div className="shijing-hejing__basis-body">
-            <dl>
-              <div>
-                <dt>{copy.basisMethodLabel}</dt>
-                <dd>{methodLabel}</dd>
-              </div>
-              <div>
-                <dt>{copy.basisEvidenceLabel}</dt>
-                <dd>{pattern.evidence_summary}</dd>
-              </div>
-              <div>
-                <dt>{copy.basisRuleLabel}</dt>
-                <dd>
-                  <strong>{basis.title}</strong>
-                  <p>{basis.body}</p>
-                </dd>
-              </div>
-            </dl>
-            <p className="shijing-hejing__basis-limitation">{copy.basisLimitation}</p>
+      <details className="shijing-hejing__pattern-disclosure">
+        <summary className="shijing-hejing__pattern-head">
+          <span className="shijing-hejing__pattern-rank">{String(pattern.rank).padStart(2, '0')}</span>
+          <span className="shijing-hejing__pattern-preview">
+            <span className="shijing-hejing__pattern-name">{pattern.name}</span>
+            <span className="shijing-hejing__scenario-preview">{pattern.scenario}</span>
+          </span>
+          <span className="shijing-hejing__pattern-caret" aria-hidden>{ICONS.chevron}</span>
+        </summary>
+        <div className="shijing-hejing__pattern-detail">
+          <div className="shijing-hejing__pattern-block">
+            <h4>{copy.scenarioLabel}</h4>
+            <p>{pattern.scenario}</p>
           </div>
-        </details>
-      </footer>
+          <dl className="shijing-hejing__tendencies">
+            <div className="shijing-hejing__tendency" data-side="self">
+              <dt>{copy.selfTendencyLabel}</dt>
+              <dd>{pattern.self_tendency}</dd>
+            </div>
+            <div className="shijing-hejing__tendency" data-side="related">
+              <dt>{relatedName}</dt>
+              <dd>{pattern.related_tendency}</dd>
+            </div>
+          </dl>
+
+          <div className="shijing-hejing__expression-grid">
+            <div className="shijing-hejing__pattern-block" data-kind="aligned">
+              <h4>{copy.alignedLabel}</h4>
+              <p>{pattern.aligned_expression}</p>
+            </div>
+            <div className="shijing-hejing__pattern-block" data-kind="friction">
+              <h4>{copy.frictionLabel}</h4>
+              <p>{pattern.friction_expression}</p>
+            </div>
+          </div>
+
+          <div className="shijing-hejing__pattern-block">
+            <h4>{copy.signalsLabel}</h4>
+            <ul className="shijing-hejing__signals">
+              {pattern.signals.map((signal) => (
+                <li key={signal}>{signal}</li>
+              ))}
+            </ul>
+          </div>
+
+          <footer className="shijing-hejing__pattern-foot">
+            <button
+              type="button"
+              className="shijing-hejing__pattern-record"
+              onClick={onRecord}
+            >
+              {ICONS.pencil}
+              {copy.recordPatternEntry}
+            </button>
+            <details className="shijing-hejing__basis">
+              <summary>
+                <span className="shijing-hejing__basis-summary">
+                  {ICONS.basis}
+                  {copy.basisDrawerLabel}
+                </span>
+                <span className="shijing-hejing__basis-caret" aria-hidden>
+                  {ICONS.chevron}
+                </span>
+              </summary>
+              <div className="shijing-hejing__basis-body">
+                <dl>
+                  <div>
+                    <dt>{copy.basisMethodLabel}</dt>
+                    <dd>{methodLabel}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.basisEvidenceLabel}</dt>
+                    <dd>{pattern.evidence_summary}</dd>
+                  </div>
+                  <div>
+                    <dt>{copy.basisRuleLabel}</dt>
+                    <dd>
+                      <strong>{basis.title}</strong>
+                      <p>{basis.body}</p>
+                    </dd>
+                  </div>
+                </dl>
+                <p className="shijing-hejing__basis-limitation">{copy.basisLimitation}</p>
+              </div>
+            </details>
+          </footer>
+        </div>
+      </details>
     </li>
   );
 }
@@ -306,6 +309,7 @@ export function HeJingPatternsSection({
       icon={ICONS.patterns}
       title={copy.patternsTitle}
     >
+      <p className="shijing-hejing__section-note">{copy.patternsHint}</p>
       <ol className="shijing-hejing__pattern-list">
         {patterns.map((pattern) => (
           <HeJingPatternItem
@@ -356,8 +360,12 @@ export function HeJingRecentSection({
 
 export function HeJingActionSection({
   action,
+  onRecord,
+  consultation,
 }: {
   readonly action: MingJingRelationshipAction;
+  readonly onRecord: () => void;
+  readonly consultation?: ReactNode;
 }) {
   const copy = useProductCopy().hejingSurface;
   return (
@@ -378,14 +386,23 @@ export function HeJingActionSection({
         <h3>{copy.actionPhraseLabel}</h3>
         <blockquote className="shijing-hejing__action-phrase">{action.example_phrase}</blockquote>
       </div>
-      <div className="shijing-hejing__action-block">
-        <h3>{copy.actionRationaleLabel}</h3>
-        <p>{action.rationale}</p>
+      <div className="shijing-hejing__next-actions">
+        <button type="button" className="shijing-hejing__head-action is-solid" onClick={onRecord}>
+          {ICONS.pencil}{copy.recordEntry}
+        </button>
+        {consultation}
       </div>
-      <div className="shijing-hejing__action-block">
-        <h3>{copy.actionObservationLabel}</h3>
-        <p>{action.observation}</p>
-      </div>
+      <details className="shijing-hejing__action-more">
+        <summary>{copy.actionMoreLabel}{ICONS.chevron}</summary>
+        <div className="shijing-hejing__action-block">
+          <h3>{copy.actionRationaleLabel}</h3>
+          <p>{action.rationale}</p>
+        </div>
+        <div className="shijing-hejing__action-block">
+          <h3>{copy.actionObservationLabel}</h3>
+          <p>{action.observation}</p>
+        </div>
+      </details>
     </HeJingSection>
   );
 }
@@ -394,18 +411,25 @@ export function HeJingActionSection({
 
 export function HeJingTrackView({
   records,
+  revealedRecordId,
   onRecord,
   onEdit,
   onDelete,
   sectionRef,
 }: {
   readonly records: readonly HeJingTrackRecord[];
+  readonly revealedRecordId?: string | null;
   readonly onRecord: () => void;
   readonly onEdit: (record: HeJingTrackRecord) => void;
   readonly onDelete: (record: HeJingTrackRecord) => void;
   readonly sectionRef?: Ref<HTMLElement>;
 }) {
   const copy = useProductCopy().hejingSurface;
+  const savedRecordRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    savedRecordRef.current?.focus({ preventScroll: true });
+    savedRecordRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [revealedRecordId]);
   return (
     <HeJingSection
       className="shijing-hejing__track"
@@ -413,12 +437,12 @@ export function HeJingTrackView({
       icon={ICONS.records}
       sectionRef={sectionRef}
       title={copy.trackTitle}
-      action={
+      action={records.length > 0 ? (
         <button type="button" className="shijing-hejing__head-action is-solid" onClick={onRecord}>
           {ICONS.pencil}
           {copy.recordEntry}
         </button>
-      }
+      ) : undefined}
     >
       <p className="shijing-hejing__track-note">{copy.trackNote}</p>
       {records.length === 0 ? (
@@ -433,7 +457,13 @@ export function HeJingTrackView({
       ) : (
         <ol className="shijing-hejing__track-list">
           {records.map((record) => (
-            <li key={`${record.kind}:${record.id}`} className="shijing-hejing__track-item">
+            <li
+              key={`${record.kind}:${record.id}`}
+              className="shijing-hejing__track-item"
+              ref={record.id === revealedRecordId ? savedRecordRef : undefined}
+              tabIndex={record.id === revealedRecordId ? -1 : undefined}
+              data-revealed={record.id === revealedRecordId ? '' : undefined}
+            >
               <span className="shijing-hejing__track-badge" data-kind={record.kind}>
                 {record.kind === 'event' ? copy.trackEventBadge : copy.trackPlanBadge}
               </span>

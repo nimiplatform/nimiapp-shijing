@@ -19,30 +19,6 @@
   text-align: center;
 }
 
-.shijing-hejing__pending-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 7px;
-}
-
-.shijing-hejing .shijing-hejing__pending-title {
-  margin: 2px 0 0;
-  color: var(--hejing-ink);
-  font-family: var(--hejing-font-serif);
-  font-size: clamp(26px, 3.4vw, 34px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.01em;
-}
-
-.shijing-hejing .shijing-hejing__pending-sub {
-  margin: 0;
-  color: var(--hejing-acc-deep);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .shijing-hejing .shijing-hejing__pending-lead {
   max-width: 520px;
   margin: 4px 0 0;

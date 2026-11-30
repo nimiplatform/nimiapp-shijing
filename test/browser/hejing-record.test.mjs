@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 test('HeJing edits preserve shared memory metadata and failed saves retain the draft', async () => {
   const server = await createServer({
     root: fileURLToPath(new URL('../../', import.meta.url)),
+    cacheDir: '.nimi/local/hejing-record-vite-cache',
     server: { host: '127.0.0.1', port: 0 },
   });
   let browser;
@@ -16,8 +17,15 @@ test('HeJing edits preserve shared memory metadata and failed saves retain the d
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(`${server.resolvedUrls.local[0]}test/browser/hejing-record.html`);
-    await page.getByRole('button', { name: '轨迹', exact: true }).click();
+    await page.goto(`${server.resolvedUrls.local[0]}test/browser/hejing-record.html`, { timeout: 60000 });
+    const pendingHeadline = page.getByRole('heading', { level: 1, name: /Snow/ });
+    await pendingHeadline.first().waitFor();
+    assert.equal(await pendingHeadline.count(), 1);
+    await page.getByRole('button', { name: '伴侣', exact: true }).click();
+    await page.getByRole('button', { name: '添加关系人物', exact: true }).waitFor();
+    assert.equal(await page.getByRole('button', { name: /添加.*人物/ }).count(), 1);
+    await page.getByRole('button', { name: '亲子', exact: true }).click();
+    await page.getByRole('button', { name: /^相处记录/ }).click();
     const original = await page.evaluate(() => window.hejingTest.peek().event_memories[0]);
     await page.getByRole('button', { name: '编辑这条记录', exact: true }).click();
     await page.getByRole('textbox', { name: '发生了什么', exact: true }).fill('保留所有参与者的新描述');
@@ -34,15 +42,30 @@ test('HeJing edits preserve shared memory metadata and failed saves retain the d
       assert.deepEqual(saved[key], original[key], `editing prose must preserve ${key}`);
     }
     await page.reload();
-    await page.getByRole('button', { name: '轨迹', exact: true }).click();
+    await page.getByRole('button', { name: /^相处记录/ }).click();
     await page.getByRole('button', { name: '编辑这条记录', exact: true }).click();
     await page.getByLabel('发生日期', { exact: true }).fill('2026-05-03');
     await page.getByRole('button', { name: '保存记录', exact: true }).click();
     await page.getByRole('dialog').waitFor({ state: 'hidden' });
     assert.equal(await page.evaluate(() => window.hejingTest.peek().event_memories[0].occurred_at), '2026-05-03T00:00:00Z');
+    await page.getByRole('button', { name: '解读', exact: true }).click();
+    await page.getByRole('button', { name: '记录一次经历', exact: true }).click();
+    await page.getByLabel('发生日期', { exact: true }).fill('2020-01-01');
+    await page.getByRole('textbox', { name: '发生了什么', exact: true }).fill('较早发生的相处经历');
+    await page.getByRole('button', { name: '保存记录', exact: true }).click();
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    const revealed = page.locator('.shijing-hejing__track-item[data-revealed]');
+    assert.match(await revealed.innerText(), /较早发生的相处经历/u);
+    assert.equal(await page.getByRole('button', { name: /^相处记录/ }).getAttribute('aria-pressed'), 'true');
+    const created = await page.evaluate(() => window.hejingTest.peek().event_memories.find(item => item.body === '较早发生的相处经历'));
+    assert.deepEqual(created.person_refs, [{ kind: 'person', id: firstPersonId(original) }]);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
     await server.close();
   }
 });
+
+function firstPersonId(memory) {
+  return memory.person_refs.find(ref => typeof ref === 'object' && ref.kind === 'person').id;
+}

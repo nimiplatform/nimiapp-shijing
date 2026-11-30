@@ -16,6 +16,8 @@ export const EN_SHIJING_COPY: ProductCopy['shijing'] = {
   },
   sessionDateLabel: (month, day) => `${month}/${day}`,
   sourceMissing: 'No cited reading is available yet',
+  relationshipSourceStale: 'This relationship reading is out of date. Remove it, or refresh it in Relationship Mirror and bring it back.',
+  removeReadingReference: 'Remove reference',
   title: 'Consultation Mirror',
   subtitle: 'Ask time, and see yourself in its changes.',
   railAria: 'Question history',

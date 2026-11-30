@@ -16,6 +16,8 @@ export const ZH_SHIJING_COPY: ProductCopy['shijing'] = {
   },
   sessionDateLabel: (month, day) => `${month}月${day}日`,
   sourceMissing: '尚无可引用的解读',
+  relationshipSourceStale: '这份合镜解读已失效。可以移除引用，或回到合镜更新后重新带入。',
+  removeReadingReference: '移除引用',
   title: '问镜',
   subtitle: '向时间提问，在变化中看见自己。',
   railAria: '提问记录',

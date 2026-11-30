@@ -15,7 +15,7 @@ ShiJing pairs deterministic classical Four Pillars (Bazi), 24 Solar Terms, and m
 - **Monthly Mirror (YueJing)**: View the next 30 days of five-element shifts to pace important decisions and windows of effort.
 - **Yearly Mirror (NianJing)**: Observe annual transitions and multi-year turning points across your chosen focus areas.
 - **Natal Mirror (MingJing)**: Read your personal natal chart interpretation covering natural strengths, tendencies, and recurring patterns.
-- **Relationship Mirror (HeJing)**: Add family members, partners, or collaborators to examine shared dynamics, strengths, and friction points.
+- **Relationship Mirror (HeJing)**: Choose one person to see an overview and one action to try. Expand an interaction pattern to see its basis, save an experience under Records, or bring the current reading into Consultation Mirror to write your own question.
 - **Inquiry Mirror (WenJing)**: Hold multi-turn AI conversations about real-life questions grounded in your chart context, with explicit notes on uncertainty.
 
 ### 3. Navigation & Inquiry Sidebar

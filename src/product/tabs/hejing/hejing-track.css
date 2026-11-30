@@ -53,6 +53,14 @@
   border-top: 1px solid var(--hejing-line);
 }
 
+.shijing-hejing__track-item[data-revealed] {
+  background: rgba(61, 122, 90, .05);
+  outline: 2px solid var(--hejing-acc);
+  outline-offset: 4px;
+  border-radius: 4px;
+  scroll-margin-block: 24px;
+}
+
 .shijing-hejing__track-badge {
   border-radius: 999px;
   padding: 2px 10px;

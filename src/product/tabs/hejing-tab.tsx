@@ -1,6 +1,6 @@
 import { useProductCopy } from '../i18n/copy.ts';
 // HeJing (合镜) workbench — pattern-reading redesign.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ConfirmDialog, nimiToast } from '@nimiplatform/kit/ui';
 import { DEFAULT_METHOD_PROFILE_ID } from '../../domain/algorithm.ts';
@@ -8,7 +8,7 @@ import type { EventMemory } from '../../domain/event-memory.ts';
 import { isMingJingRelationshipMirrorOutput } from '../../domain/mirror-output.ts';
 import type { Person } from '../../domain/person.ts';
 import type { ReadingGenerationFailure } from '../../domain/reading.ts';
-import { inputsSummaryExpired } from '../astrology/inputs-summary-expiry.ts';
+import { inputsSummaryStaleForSpace } from '../astrology/inputs-summary-expiry.ts';
 import { AddPersonDialog } from '../persons/person-editor.tsx';
 import { SjpSelect } from '../components/sjp-select.tsx';
 import { newReadingId } from '../ids/index.ts';
@@ -19,7 +19,7 @@ import { persistenceWriteSucceeded } from '../state/persistence-bridge.ts';
 import { useShijingStore } from '../state/shijing-store.tsx';
 import { relationshipNatalMirrorScopeForToday } from './mirror-scope-helpers.ts';
 import { FailureBanner } from './shared/failure-banner.tsx';
-import { ImportToShiJingButton } from './shared/import-to-shijing-button.tsx';
+import { useShijingNavigation } from '../navigation/app-navigation.tsx';
 import { HeJingRelationshipTypeEmpty } from './hejing/hejing-empty-state.tsx';
 import { HeJingImmersiveEmpty } from './hejing/hejing-immersive-empty.tsx';
 import { HeJingPendingView } from './hejing/hejing-pending.tsx';
@@ -56,7 +56,8 @@ export function HeJingTab() {
   const productCopy = useProductCopy();
   const copy = productCopy.hejingSurface;
   const HEJING_RELATIONSHIP_TYPES = copy.relationshipTypes;
-  const { state, replace_snapshot, runtime_ai_client } = useShijingStore();
+  const { state, dispatch, replace_snapshot, runtime_ai_client } = useShijingStore();
+  const navigation = useShijingNavigation();
   const currentMethodProfileId = state.snapshot.settings.method_profile_id ?? DEFAULT_METHOD_PROFILE_ID;
   // Workspaces come from real Persons only — sample workspaces live exclusively
   // in `src/product/dev/` fixtures.
@@ -99,7 +100,7 @@ export function HeJingTab() {
     [selectedType, HEJING_RELATIONSHIP_TYPES],
   );
   const [view, setView] = useState<HeJingView>('reading');
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [revealedRecordId, setRevealedRecordId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<ReadingGenerationFailure | null>(null);
   const [addPersonOpen, setAddPersonOpen] = useState(false);
@@ -133,10 +134,16 @@ export function HeJingTab() {
       ? relationshipReading.output
       : null;
   const hasGeneratedRelationship = Boolean(relationshipOutput);
-  const readingStale = useMemo(
-    () => (relationshipReading ? inputsSummaryExpired(relationshipReading, new Date()) : false),
-    [relationshipReading],
-  );
+  const isCurrentReadingStale = useCallback((now: Date) => {
+    if (!relationshipReading || !selectedPersonRef) return true;
+    return inputsSummaryStaleForSpace({
+      reading: relationshipReading,
+      space: state.snapshot,
+      now,
+      expected_mirror_scope: relationshipNatalMirrorScopeForToday(selectedPersonRef, now),
+    });
+  }, [relationshipReading, selectedPersonRef, state.snapshot]);
+  const readingStale = useMemo(() => isCurrentReadingStale(new Date()), [isCurrentReadingStale]);
   const cachedWorkspaceId = useMemo(
     () =>
       initialHeJingWorkspaceIdFromReadings({
@@ -159,10 +166,6 @@ export function HeJingTab() {
       relationshipReading.created_at.slice(0, 10),
     );
   })();
-
-  useEffect(() => {
-    setStatusMessage(null);
-  }, [workspace?.id]);
 
   useEffect(() => {
     if (restoredGeneratedWorkspaceRef.current) return;
@@ -191,7 +194,7 @@ export function HeJingTab() {
     setSelectedType(hejingRelationshipTypeForPerson(person));
     setSelectedWorkspaceId(hejingWorkspaceIdForPerson(person.id));
     setAddPersonOpen(false);
-    setStatusMessage(null);
+    setView('reading');
     setFailure(null);
   }
 
@@ -199,7 +202,7 @@ export function HeJingTab() {
     const nextWorkspace = hejingWorkspacesForRelationshipType(workspaces, type)[0];
     restoredGeneratedWorkspaceRef.current = true;
     setSelectedType(type);
-    setStatusMessage(null);
+    setView('reading');
     setFailure(null);
     if (nextWorkspace) setSelectedWorkspaceId(nextWorkspace.id);
   }
@@ -207,35 +210,50 @@ export function HeJingTab() {
   function handleSelectWorkspace(workspaceId: string) {
     restoredGeneratedWorkspaceRef.current = true;
     setSelectedWorkspaceId(workspaceId);
+    setView('reading');
+    setFailure(null);
   }
 
   async function handleGenerateAdvice() {
-    if (!selectedPersonRef) return;
+    if (!selectedPersonRef || loading) return;
     setLoading(true);
     setFailure(null);
-    setStatusMessage(null);
-    const outcome = await generateReadingForStorage({
-      id: newReadingId(),
-      created_at: nowIso(),
-      mirror_kind: 'mingjing',
-      mirror_scope: relationshipNatalMirrorScopeForToday(selectedPersonRef),
-      related_person_refs: [selectedPersonRef],
-      concern_tag_refs: [],
-      space: state.snapshot,
-      deps: { runtime_ai_client },
-    });
-    setLoading(false);
-    if (!outcome.ok) {
-      setFailure(outcome.failure);
+    try {
+      const outcome = await generateReadingForStorage({
+        id: newReadingId(),
+        created_at: nowIso(),
+        mirror_kind: 'mingjing',
+        mirror_scope: relationshipNatalMirrorScopeForToday(selectedPersonRef),
+        related_person_refs: [selectedPersonRef],
+        concern_tag_refs: [],
+        space: state.snapshot,
+        deps: { runtime_ai_client },
+      });
+      if (!outcome.ok) {
+        setFailure(outcome.failure);
+        return;
+      }
+      const persistenceStatus = await replace_snapshot(outcome.next_space);
+      if (!persistenceWriteSucceeded(persistenceStatus)) {
+        nimiToast.danger(copy.persistenceFailureStatus);
+        return;
+      }
+      setView('reading');
+      nimiToast.success(copy.generatedStatus);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function handleConsultation() {
+    if (!relationshipReading || !workspace) return;
+    if (isCurrentReadingStale(new Date())) {
+      nimiToast.danger(copy.statusStale);
       return;
     }
-    const persistenceStatus = await replace_snapshot(outcome.next_space);
-    if (!persistenceWriteSucceeded(persistenceStatus)) {
-      nimiToast.danger(copy.persistenceFailureStatus);
-      return;
-    }
-    setView('reading');
-    setStatusMessage(copy.generatedStatus);
+    dispatch({ type: 'shijing/import-source-reading', reading_id: relationshipReading.id });
+    navigation.open({ id: 'shijing', newQuestion: true });
+    nimiToast.success(copy.consultImported(workspace.displayName));
   }
 
   function openRecordDialog(editing: EventMemory | null = null) {
@@ -278,10 +296,9 @@ export function HeJingTab() {
       ) : (
         <>
           <div className="shijing-hejing__controls">
-            <RelationshipTypeTabs selectedType={selectedType} onSelect={handleSelectRelationshipType} />
+            <RelationshipTypeTabs selectedType={selectedType} onSelect={handleSelectRelationshipType} disabled={loading} />
             {hasSelectedTypeWorkspaces && workspace ? (
               <div className="shijing-hejing__object-select">
-                <span>{copy.selectorTitle}</span>
                 <SjpSelect
                   value={workspace.id}
                   aria-label={copy.selectAria}
@@ -291,7 +308,11 @@ export function HeJingTab() {
                     value: item.id,
                     label: item.selectorLabel,
                   }))}
+                  disabled={loading}
                 />
+                <button type="button" className="shijing-hejing__add-person" onClick={handleCreateHejing} disabled={loading}>
+                  {copy.addPersonEntry}
+                </button>
               </div>
             ) : null}
           </div>
@@ -300,19 +321,33 @@ export function HeJingTab() {
             <>
               <div className="shijing-hejing__toolbar">
                 <div className="shijing-hejing__toolbar-meta">
-                  <strong className="shijing-hejing__toolbar-name">{workspace.displayName}</strong>
-                  {workspace.relationLabel ? (
-                    <span className="shijing-hejing__toolbar-relation">{workspace.relationLabel}</span>
-                  ) : null}
-                  <span className="shijing-hejing__toolbar-method">
-                    {copy.methodLabel} · {methodLabel}
-                  </span>
-                  <span
-                    className="shijing-hejing__toolbar-status"
-                    data-state={relationshipOutput ? (readingStale ? 'stale' : 'generated') : 'pending'}
-                  >
-                    {statusText}
-                  </span>
+                  <div className="shijing-hejing__identity">
+                    <h1 className="shijing-hejing__toolbar-name">{workspace.headline}</h1>
+                    {workspace.relationLabel ? (
+                      <span className="shijing-hejing__toolbar-relation">{workspace.relationLabel}</span>
+                    ) : null}
+                  </div>
+                  <div className="shijing-hejing__reading-meta">
+                    <span className="shijing-hejing__toolbar-method">
+                      {copy.methodLabel} · {methodLabel}
+                    </span>
+                    <span
+                      className="shijing-hejing__toolbar-status"
+                      data-state={relationshipOutput ? (readingStale ? 'stale' : 'generated') : 'pending'}
+                    >
+                      {statusText}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="shijing-hejing__reading-nav">
+                <div className="shijing-hejing__view-switch" role="group" aria-label={copy.viewSwitchAria}>
+                  <button type="button" aria-pressed={view === 'reading'} data-active={view === 'reading' ? '' : undefined} onClick={() => setView('reading')}>
+                    {copy.viewReading}
+                  </button>
+                  <button type="button" aria-pressed={view === 'track'} data-active={view === 'track' ? '' : undefined} onClick={() => setView('track')}>
+                    {copy.viewTrack}<span className="shijing-hejing__record-count">{trackRecords.length}</span>
+                  </button>
                 </div>
                 <div className="shijing-hejing__toolbar-actions">
                   {hasGeneratedRelationship && canGenerate ? (
@@ -321,39 +356,15 @@ export function HeJingTab() {
                       {loading ? copy.generatingAdvice : copy.regenerate}
                     </button>
                   ) : null}
-                  <button type="button" className="is-ghost" onClick={() => openRecordDialog()}>
+                  {!hasGeneratedRelationship && view === 'reading' ? <button type="button" className="is-ghost" onClick={() => openRecordDialog()}>
                     {ICONS.pencil}
                     {copy.recordEntry}
-                  </button>
-                  {relationshipReading && !readingStale ? (
-                    <ImportToShiJingButton readingId={relationshipReading.id} />
-                  ) : null}
-                  <div className="shijing-hejing__view-switch" role="group" aria-label={copy.viewSwitchAria}>
-                    <button
-                      type="button"
-                      data-active={view === 'reading' ? '' : undefined}
-                      onClick={() => setView('reading')}
-                    >
-                      {copy.viewReading}
-                    </button>
-                    <button
-                      type="button"
-                      data-active={view === 'track' ? '' : undefined}
-                      onClick={() => setView('track')}
-                    >
-                      {copy.viewTrack}
-                    </button>
-                  </div>
+                  </button> : null}
                 </div>
               </div>
 
               {view === 'reading' ? (
                 <>
-                  {statusMessage ? (
-                    <p className="shijing-hejing__status" role="status">
-                      {statusMessage}
-                    </p>
-                  ) : null}
                   {failure ? <FailureBanner failure={failure} onRetry={handleGenerateAdvice} /> : null}
                   {failure?.kind === 'patterns_unavailable' ? (
                     <p className="shijing-hejing__failure-guidance">{copy.patternFailureGuidance}</p>
@@ -367,10 +378,19 @@ export function HeJingTab() {
                   ) : null}
 
                   {hasGeneratedRelationship && relationshipOutput ? (
-                    <>
+                    <div className="shijing-hejing__reading-layout" key={relationshipReading?.id}>
                       <HeJingOverviewSection
                         output={relationshipOutput}
                         recentAvailable={relationshipOutput.recent_status.availability === 'available'}
+                      />
+                      <HeJingActionSection
+                        action={relationshipOutput.action}
+                        onRecord={() => openRecordDialog()}
+                        consultation={!readingStale ? (
+                          <button type="button" className="shijing-hejing__consult" onClick={handleConsultation}>
+                            {copy.consultEntry}{ICONS.chevron}
+                          </button>
+                        ) : undefined}
                       />
                       <HeJingPatternsSection
                         patterns={relationshipOutput.patterns}
@@ -381,8 +401,7 @@ export function HeJingTab() {
                       {relationshipOutput.recent_status.availability === 'available' ? (
                         <HeJingRecentSection window={relationshipOutput.recent_status.window} />
                       ) : null}
-                      <HeJingActionSection action={relationshipOutput.action} />
-                    </>
+                    </div>
                   ) : (
                     <HeJingPendingView
                       workspace={workspace}
@@ -396,6 +415,7 @@ export function HeJingTab() {
               ) : (
                 <HeJingTrackView
                   records={trackRecords}
+                  revealedRecordId={revealedRecordId}
                   onRecord={() => openRecordDialog()}
                   onEdit={handleEditTrackRecord}
                   onDelete={setConfirmingDelete}
@@ -406,7 +426,6 @@ export function HeJingTab() {
             <HeJingRelationshipTypeEmpty
               typeLabel={selectedTypeLabel}
               onCreate={handleCreateHejing}
-              onSelectExisting={handleCreateHejing}
             />
           )}
 
@@ -430,6 +449,10 @@ export function HeJingTab() {
           personDisplayName={workspace.displayName}
           editing={recordDialog.editing}
           onClose={() => setRecordDialog({ open: false, editing: null })}
+          onSaved={(recordId) => {
+            setRevealedRecordId(recordId);
+            setView('track');
+          }}
         />
       ) : null}
 
@@ -450,9 +473,11 @@ export function HeJingTab() {
 function RelationshipTypeTabs({
   selectedType,
   onSelect,
+  disabled,
 }: {
   readonly selectedType: HeJingRelationshipType;
   readonly onSelect: (type: HeJingRelationshipType) => void;
+  readonly disabled: boolean;
 }) {
   const copy = useProductCopy().hejingSurface;
   return (
@@ -463,6 +488,8 @@ function RelationshipTypeTabs({
           key={type.id}
           type="button"
           data-active={selectedType === type.id ? '' : undefined}
+          aria-pressed={selectedType === type.id}
+          disabled={disabled}
           onClick={() => onSelect(type.id)}
         >
           {type.label}

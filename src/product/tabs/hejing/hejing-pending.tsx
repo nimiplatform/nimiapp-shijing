@@ -28,15 +28,7 @@ export function HeJingPendingView({
   const copy = useProductCopy().hejingSurface;
   return (
     <>
-      <section className="shijing-hejing__pending" aria-labelledby="hejing-pending-title">
-        <div className="shijing-hejing__pending-head">
-          <span className="shijing-hejing__eyebrow">{copy.eyebrow}</span>
-          <h1 id="hejing-pending-title" className="shijing-hejing__pending-title">
-            {workspace.headline}
-          </h1>
-          <p className="shijing-hejing__pending-sub">{workspace.relationshipTypeLabel}</p>
-        </div>
-
+      <section className="shijing-hejing__pending" aria-label={copy.generateHejing}>
         <div className="shijing-hejing__pending-stage">
           <PersonCircle profile={workspace.self} />
           <div className="shijing-hejing__pending-link" aria-hidden>

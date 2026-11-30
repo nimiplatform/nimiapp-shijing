@@ -10,6 +10,8 @@ export interface ShiJingConsultationCopy {
   };
   readonly sessionDateLabel: (month: number, day: number) => string;
   readonly sourceMissing: string;
+  readonly relationshipSourceStale: string;
+  readonly removeReadingReference: string;
   readonly title: string;
   readonly subtitle: string;
   readonly railAria: string;

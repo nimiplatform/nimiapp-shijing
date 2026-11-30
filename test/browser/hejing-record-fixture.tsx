@@ -8,6 +8,7 @@ import { buildHeJingPendingPreviewSpace } from '../../src/product/dev/hejing-sam
 import { InMemoryPersistenceAdapter } from '../../src/product/persistence/in-memory-adapter.ts';
 import { ShijingStoreProvider } from '../../src/product/state/shijing-store.tsx';
 import { HeJingTab } from '../../src/product/tabs/hejing-tab.tsx';
+import { ShijingNavigationProvider } from '../../src/product/navigation/app-navigation.tsx';
 import { i18n } from '../../src/shell/i18n/index.js';
 import '../../src/styles.css';
 
@@ -47,9 +48,9 @@ createRoot(document.getElementById('root')!).render(
   <I18nextProvider i18n={i18n}>
     <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
       <TooltipProvider>
-        <ShijingStoreProvider snapshot={initial} persistenceClient={persistence}>
+        <ShijingNavigationProvider><ShijingStoreProvider snapshot={initial} persistenceClient={persistence}>
           <div className="shijing-shell"><div className="shijing-shell__main"><HeJingTab /></div></div>
-        </ShijingStoreProvider>
+        </ShijingStoreProvider></ShijingNavigationProvider>
       </TooltipProvider>
     </NimiThemeProvider>
   </I18nextProvider>,

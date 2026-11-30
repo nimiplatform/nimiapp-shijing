@@ -1,167 +1,56 @@
-/* HeJing 页面工具区 + 区域一 关系概览 — pattern-reading redesign.
- *
- * The toolbar carries the current person, relation label, selected method,
- * generation status and one subtle action group (重新生成 / 记录一次经历 /
- * 继续追问 / 解读·轨迹 switch). The overview section renders only the admitted
- * overview wording: short heading, summary, up to three keyword chips. Scoped
- * under `.shijing-hejing` to out-specify shared `.shijing-tab` baselines. */
-
-/* 页面工具区 --------------------------------------------------------------- */
-
+/* Person context, reading navigation, and the overview. */
 .shijing-hejing__toolbar {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px 20px;
-  padding: 14px clamp(16px, 2.4vw, 22px);
-  border: 1px solid var(--hejing-card-border);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.78);
-  box-shadow: var(--hejing-shadow);
-}
-
-.shijing-hejing__toolbar-meta {
-  display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  min-width: 0;
 }
-
+.shijing-hejing__toolbar-meta { min-width: 0; }
+.shijing-hejing__identity { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .shijing-hejing .shijing-hejing__toolbar-name {
+  margin: 0;
   color: var(--hejing-ink);
   font-family: var(--hejing-font-serif);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: clamp(24px, 2.3vw, 28px);
+  font-weight: 650;
+  line-height: 1.4;
 }
-
 .shijing-hejing__toolbar-relation {
-  border: 1px solid rgba(176, 138, 62, 0.26);
-  border-radius: 999px;
-  padding: 2px 10px;
-  background: rgba(176, 138, 62, 0.1);
-  color: var(--hejing-gold-deep);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.shijing-hejing__toolbar-method {
-  color: var(--hejing-ink2);
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.shijing-hejing__toolbar-status {
-  border-radius: 999px;
-  padding: 3px 11px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.shijing-hejing__toolbar-status[data-state='generated'] {
-  background: var(--hejing-green-soft);
-  color: var(--hejing-acc-deep);
-}
-
-.shijing-hejing__toolbar-status[data-state='pending'] {
+  padding: 3px 9px;
+  border-radius: 5px;
   background: var(--hejing-gold-soft);
   color: var(--hejing-gold-deep);
+  font-size: 12px;
 }
-
-.shijing-hejing__toolbar-status[data-state='stale'] {
-  background: var(--hejing-red-soft);
-  color: var(--hejing-red-deep);
-}
-
-.shijing-hejing__toolbar-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.shijing-hejing__toolbar-actions button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
-}
-
-.shijing-hejing__toolbar-actions button svg {
-  width: 15px;
-  height: 15px;
-}
-
-.shijing-hejing__toolbar-actions button:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-
-.shijing-hejing__toolbar-actions .is-ghost {
-  border: 1px solid var(--hejing-card-border);
-  padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.84);
-  color: var(--hejing-acc-deep);
-}
-
-.shijing-hejing__toolbar-actions .is-ghost:hover:not(:disabled) {
-  border-color: rgba(61, 122, 90, 0.4);
-  background: #fff;
-}
-
-.shijing-hejing__toolbar-actions .is-ghost:focus-visible,
-.shijing-hejing__view-switch button:focus-visible,
-.shijing-hejing__type-tabs button:focus-visible {
-  outline: 2px solid var(--hejing-acc);
-  outline-offset: 2px;
-}
-
-/* The shared 继续追问 button joins the same subtle action group. */
-.shijing-hejing .shijing-hejing__toolbar-actions .shijing-import-to-consultation {
-  border: 1px solid var(--hejing-card-border);
-  border-radius: 999px;
-  padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.84);
-  color: var(--hejing-acc-deep);
-  box-shadow: none;
-}
-
-.shijing-hejing .shijing-hejing__toolbar-actions .shijing-import-to-consultation:hover:not(:disabled) {
-  border-color: rgba(61, 122, 90, 0.4);
-  background: #fff;
-}
-
-.shijing-hejing__view-switch {
-  display: inline-flex;
-  gap: 2px;
-  margin-left: 4px;
-  padding: 3px;
-  border: 1px solid rgba(47, 138, 99, 0.18);
-  border-radius: 999px;
-  background: rgba(61, 122, 90, 0.06);
-}
-
+.shijing-hejing__reading-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
+.shijing-hejing__toolbar-method, .shijing-hejing__toolbar-status { color: var(--hejing-ink3); font-size: 12px; line-height: 1.6; }
+.shijing-hejing__toolbar-status[data-state='generated'] { color: var(--hejing-ink3); }
+.shijing-hejing__toolbar-status[data-state='stale'] { background: var(--hejing-red-soft); color: var(--hejing-red-deep); padding: 2px 8px; border-radius: 4px; }
+.shijing-hejing__toolbar-status[data-state='pending'] { color: var(--hejing-gold-deep); }
+.shijing-hejing__reading-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--hejing-line); }
+.shijing-hejing__view-switch { display: flex; gap: 28px; }
 .shijing-hejing__view-switch button {
-  border: 0;
-  border-radius: 999px;
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 0 14px;
   background: transparent;
-  color: var(--hejing-acc);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--hejing-ink3);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
 }
-
-.shijing-hejing__view-switch button:hover {
-  background: rgba(255, 255, 255, 0.7);
-}
-
-.shijing-hejing__view-switch button[data-active] {
-  background: var(--hejing-acc);
-  color: #fff;
-}
+.shijing-hejing__view-switch button[data-active] { border-bottom-color: var(--hejing-acc-deep); color: var(--hejing-acc-deep); font-weight: 700; }
+.shijing-hejing__record-count { font-size: 11px; font-variant-numeric: tabular-nums; padding: 0 6px; border-radius: 4px; background: var(--hejing-green-soft); }
+.shijing-hejing__toolbar-actions { display: flex; align-items: center; gap: 8px; }
+.shijing-hejing__toolbar-actions button { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; }
+.shijing-hejing__toolbar-actions button svg { width: 14px; height: 14px; }
+.shijing-hejing__toolbar-actions .is-ghost { padding: 8px 0 8px 10px; border: 0; background: transparent; color: var(--hejing-ink3); }
+.shijing-hejing__toolbar-actions .is-ghost:hover { color: var(--hejing-acc-deep); }
+.shijing-hejing__view-switch button:focus-visible, .shijing-hejing__type-tabs button:focus-visible { outline: 2px solid var(--hejing-acc); outline-offset: 2px; }
 
 /* 区域一 关系概览 ------------------------------------------------------------ */
 
@@ -170,9 +59,9 @@
   max-width: 30em;
   color: var(--hejing-ink);
   font-family: var(--hejing-font-serif);
-  font-size: clamp(19px, 2.4vw, 23px);
+  font-size: clamp(22px, 2.1vw, 26px);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.55;
 }
 
 .shijing-hejing .shijing-hejing__overview-summary {
@@ -183,7 +72,7 @@
   line-height: 1.8;
 }
 
-.shijing-hejing__keyword-chips {
+.shijing-hejing .shijing-hejing__keyword-chips {
   display: flex;
   flex-flow: row wrap;
   gap: 7px;
@@ -192,11 +81,11 @@
   list-style: none;
 }
 
-.shijing-hejing__keyword-chips li {
-  border: 1px solid rgba(47, 138, 99, 0.22);
-  border-radius: 999px;
-  padding: 4px 12px;
-  background: rgba(47, 138, 99, 0.08);
+.shijing-hejing .shijing-hejing__keyword-chips li {
+  border: 0;
+  border-radius: 4px;
+  padding: 3px 9px;
+  background: rgba(47, 138, 99, 0.06);
   color: var(--hejing-acc);
   font-size: 12.5px;
   font-weight: 600;

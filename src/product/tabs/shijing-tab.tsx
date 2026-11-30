@@ -30,7 +30,7 @@ import { latestReadingByMirrorKind } from '../reading/reading-selectors.ts';
 import { useShijingStore } from '../state/shijing-store.tsx';
 import { useProductCopy } from '../i18n/copy.ts';
 import { consultationMirrorScopeFor } from './mirror-scope-helpers.ts';
-import { resolveShiJingSourceReadingIds } from './shijing-source-readings.ts';
+import { importedRelationshipSources, resolveShiJingSourceReadingIds } from './shijing-source-readings.ts';
 import { CitationDrawer } from './shared/citation-drawer.tsx';
 import { FailureBanner } from './shared/failure-banner.tsx';
 import type { ShijingSettingsPageId } from '../../contracts/ia-contract.ts';
@@ -89,6 +89,13 @@ export function ShiJingTab(_props: ShiJingTabProps) {
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
 
   const importedIds = state.pending_shijing_source_reading_ids;
+  const [sourceCheckRevision, setSourceCheckRevision] = useState(0);
+  // A draft can cross a year or expiry boundary without any snapshot change.
+  const relationshipSources = useMemo(
+    () => importedRelationshipSources(state.snapshot, importedIds, new Date()),
+    [state.snapshot, importedIds, sourceCheckRevision],
+  );
+  const hasStaleRelationshipSource = relationshipSources.some((source) => source.stale);
   // Seed records pushed from another mirror's "去问镜问这条" action.
   // Past events ground the question via `cited_event_memory_refs`,
   // future plans via `cited_plan_item_refs`.
@@ -199,7 +206,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     !loading &&
     (followUpConversation
       ? followUpConversation.source_reading_ids.length > 0
-      : sourceReadingIds.length > 0);
+      : sourceReadingIds.length > 0 && !hasStaleRelationshipSource);
 
   async function handleAsk(e?: FormEvent) {
     e?.preventDefault();
@@ -252,6 +259,11 @@ export function ShiJingTab(_props: ShiJingTabProps) {
       setPendingConversation(null);
       setPendingTurnIds([]);
       selectSavedConversation(followUpConversation.id);
+      return;
+    }
+    const now = new Date();
+    if (importedRelationshipSources(state.snapshot, importedIds, now).some((source) => source.stale)) {
+      setSourceCheckRevision((revision) => revision + 1);
       return;
     }
     if (sourceReadingIds.length === 0) return;
@@ -521,6 +533,16 @@ export function ShiJingTab(_props: ShiJingTabProps) {
                 <p className="shijing-ask__subtitle">{copy.shijing.subtitle}</p>
                 <span className="shijing-ask__hero-rule" aria-hidden />
               </header>
+
+              {relationshipSources.map((source) => (
+                <div key={source.id} className="shijing-ask__seed">
+                  <span>{copy.tabLabels.hejing} · {source.name ? `${source.name} · ` : ''}{source.date}</span>
+                  <Button type="button" size="sm" tone="ghost"
+                    onClick={() => dispatch({ type: 'shijing/remove-source-reading', reading_id: source.id })}
+                  >{copy.shijing.removeReadingReference}</Button>
+                  {source.stale ? <p role="status">{copy.shijing.relationshipSourceStale}</p> : null}
+                </div>
+              ))}
 
               <ShiJingComposer
                 chatActive={chatActive}

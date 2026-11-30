@@ -12,6 +12,12 @@ export const ZH_HEJING_SURFACE_COPY = {
   selectorTitle: '合镜对象',
   selectAria: '切换合镜对象',
   addPersonDialogTitle: '添加关系人物',
+  addPersonEntry: '添加人物',
+  consultEntry: '带着解读去问镜',
+  consultImported: (name: string) => `已带入与${name}的合镜解读，填写问题后即可提问。`,
+  patternsHint: '先找到你熟悉的情境，展开看看双方可能的感受与回应。',
+  actionMoreLabel: '为什么尝试 · 如何观察',
+  recordSaving: '正在保存…',
 
   // 页面工具区 ------------------------------------------------------------
   methodLabel: '命理方法',
@@ -19,10 +25,10 @@ export const ZH_HEJING_SURFACE_COPY = {
   statusPending: '未生成',
   statusStale: '输入已过期 · 请重新生成',
   statusGenerated: (anchorYear: number, generatedDate: string) =>
-    `已生成 · ${anchorYear} 年锚点 · ${generatedDate}`,
+    `${anchorYear} 年解读 · 生成于 ${generatedDate}`,
   viewReading: '解读',
-  viewTrack: '轨迹',
-  viewSwitchAria: '切换解读与轨迹视图',
+  viewTrack: '相处记录',
+  viewSwitchAria: '切换解读与相处记录',
   regenerate: '重新生成',
   recordEntry: '记录一次经历',
   generatingAdvice: '生成中…',
@@ -64,7 +70,7 @@ export const ZH_HEJING_SURFACE_COPY = {
   actionObservationLabel: '可以观察的回应',
 
   // 轨迹(二级视图) ---------------------------------------------------------
-  trackTitle: '轨迹',
+  trackTitle: '相处记录',
   trackNote: "这些内容仅来自你的记录，不表示对方已参与、确认或收到通知。",
   trackEmptyTitle: '还没有与 TA 相关的记录',
   trackEmptyBody:
@@ -92,7 +98,7 @@ export const ZH_HEJING_SURFACE_COPY = {
   recordDialogBodyPlaceholder: "例如：因为游戏时间超出约定起了争执，事后一起重新约定了规则。",
   recordDialogSave: '保存记录',
   recordDialogCancel: '取消',
-  recordSavedToast: "已保存为真实记录，可在轨迹中查看。",
+  recordSavedToast: "已保存到相处记录。",
   recordUpdatedToast: '记录已更新。',
   recordSaveError: "没能保存，请检查内容后再试一次。",
 
@@ -124,23 +130,5 @@ export const ZH_HEJING_SURFACE_COPY = {
   emptyTypeTitle: (relationshipType: string) => `还没有${relationshipType}合镜`,
   emptyTypeBody: (relationshipType: string) =>
     `添加一位${relationshipType}关系人物后,合镜会以"我 + TA"的出生资料建立分析对象。`,
-  emptyTypeAction: (relationshipType: string) => `新建${relationshipType}合镜 +`,
-  emptyTypeDisclaimer: "合镜围绕你与一位关系人物的出生资料展开，不创建关系网络、客户档案或项目式关系管理。",
-  empty: {
-    title: '看见你与 TA 之间的相处节奏',
-    lead: "合镜基于双方的出生信息，提出有待现实印证的相处观察假设，帮你看清关系里容易卡住的地方，并给出下一次可以尝试的行动。",
-    startCta: '创建第一面合镜',
-    existingCta: '从已有档案选择',
-    steps: ['选择关系类型', '填写出生信息', '生成合镜解读'],
-    valueAria: '合镜创建后能看到什么',
-    valueCards: [
-      { id: 'overview', index: '01', title: '关系概览', body: "一段聚焦本次相处模式的概述，不打分、不评级，也不预设确定的关系结局。" },
-      { id: 'patterns', index: '02', title: '相处模式', body: "呈现双方可能的倾向、值得留意的场景与行为信号，并随附对应的推演依据。" },
-      { id: 'action', index: '03', title: '一件可试的事', body: "一个具体的下一次行动：情境、做法、可以直接说的话与可观察的回应。" },
-    ],
-    visualSelf: '我',
-    visualMirror: '合',
-    visualOther: 'TA',
-    privacy: "资料仅用于当前合镜分析，本地保存，可随时修改或删除。",
-  },
+  emptyTypeDisclaimer: "合镜以双方出生资料为参考，提供待核对的相处观察。请以真实经历理解你们的关系。",
 } as const;
