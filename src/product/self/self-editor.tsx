@@ -36,7 +36,7 @@ export function SelfEditor({
   mode = 'summary',
   profileSensitiveAccess = LOCKED_PROFILE_SENSITIVE_ACCESS,
 }: SelfEditorProps) {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const summary = summarizeSelfSubject(state.snapshot, copy);
   const inlineEditor = mode === 'inline-editor';
@@ -133,7 +133,7 @@ export function SelfEditor({
   }
 
   async function save() {
-    if (saving) return;
+    if (!runtime_ready || saving) return;
     const outcome = commitSelfDraft(state.snapshot, draft);
     if (outcome.ok) {
       setSaving(true);
@@ -187,6 +187,7 @@ export function SelfEditor({
             onChange={update}
             idPrefix="self-inline"
             errorCode={errorCode}
+            runtimeReady={runtime_ready}
             saving={saving}
             copy={copy}
             onClose={closeEdit}
@@ -421,6 +422,7 @@ export function SelfEditor({
                     onChange={update}
                     idPrefix="self"
                     errorCode={errorCode}
+                    runtimeReady={runtime_ready}
                     saving={saving}
                     copy={copy}
                     onClose={closeEdit}

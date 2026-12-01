@@ -119,6 +119,7 @@ common: {
   delete: '删除',
   edit: '编辑',
   save: '保存',
+  savePaused: '内容保留在这里。重新连接并读取档案后即可保存。',
   saving: '保存中',
   optional: '可选',
   automatic: '自动',
@@ -132,6 +133,7 @@ shell: {
   languageSwitch: '界面语言',
   snapshotInvalid: (code) =>
     `数据快照校验未通过（${code}）。请点击右上角头像，进入「设置 → 隐私与本地数据」，查看清理数据的确认说明后再重试。`,
+  retryLoad: '重新读取电脑上的存档',
   persistenceFailed: (detail) => `本地数据读写失败：${detail}`,
   loadingMirror: '正在加载镜面…',
   loadingSettings: '正在加载设置…',

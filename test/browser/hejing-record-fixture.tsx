@@ -1,4 +1,5 @@
 // Browser-only fixture: actual HeJing page and store with explicit test persistence.
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { NimiThemeProvider, TooltipProvider } from '@nimiplatform/kit/ui';
@@ -43,14 +44,34 @@ const initial: ShiJingSpace = {
 };
 const persistence = new TestPersistence(initial);
 Object.assign(window, { hejingTest: persistence });
+
+function ConnectedHeJingFixture() {
+  const [connection, setConnection] = useState<AbortController | null>(() => new AbortController());
+  useEffect(() => {
+    const pause = () => {
+      connection?.abort();
+      setConnection(null);
+    };
+    const restore = () => setConnection(new AbortController());
+    window.addEventListener('test-pause', pause);
+    window.addEventListener('test-restore', restore);
+    return () => {
+      window.removeEventListener('test-pause', pause);
+      window.removeEventListener('test-restore', restore);
+    };
+  }, [connection]);
+  return <ShijingStoreProvider snapshot={initial} persistenceClient={connection ? persistence : null}
+    connectionPaused={!connection} connectionSignal={connection?.signal}>
+    <div className="shijing-shell"><div className="shijing-shell__main"><HeJingTab /></div></div>
+  </ShijingStoreProvider>;
+}
+
 await i18n.changeLanguage('zh');
 createRoot(document.getElementById('root')!).render(
   <I18nextProvider i18n={i18n}>
     <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
       <TooltipProvider>
-        <ShijingNavigationProvider><ShijingStoreProvider snapshot={initial} persistenceClient={persistence}>
-          <div className="shijing-shell"><div className="shijing-shell__main"><HeJingTab /></div></div>
-        </ShijingStoreProvider></ShijingNavigationProvider>
+        <ShijingNavigationProvider><ConnectedHeJingFixture /></ShijingNavigationProvider>
       </TooltipProvider>
     </NimiThemeProvider>
   </I18nextProvider>,

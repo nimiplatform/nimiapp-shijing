@@ -119,6 +119,7 @@ common: {
   delete: 'Delete',
   edit: 'Edit',
   save: 'Save',
+  savePaused: 'Your edits stay here. You can save once ShiJing reconnects and reloads your data.',
   saving: 'Saving',
   optional: 'Optional',
   automatic: 'Automatic',
@@ -132,6 +133,7 @@ shell: {
   languageSwitch: 'Interface language',
   snapshotInvalid: (code) =>
     `Data snapshot validation failed: ${code}. Open Settings → Privacy and local data from the account menu. Review the data-clearing confirmation there before trying again.`,
+  retryLoad: 'Reload the archive from your PC',
   persistenceFailed: (detail) => `Local data read/write failed: ${detail}`,
   loadingMirror: 'Loading mirror...',
   loadingSettings: 'Loading settings...',

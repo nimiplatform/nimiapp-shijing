@@ -20,12 +20,13 @@ export interface FailureBannerProps {
 
 export function FailureBanner(props: FailureBannerProps) {
   const copy = useProductCopy();
-  const { open_runtime_ai_recovery, open_model_settings } = useShijingStore();
+  const { open_runtime_ai_recovery, open_model_settings, runtime_ready } = useShijingStore();
   const [opening, setOpening] = useState(false);
   const [navigationError, setNavigationError] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
   const recovery = runtimeAiFailureRecoveryKind(props.failure);
   const recoveryCopy = copy.readingFailure.recovery;
+  const isRetryAction = !props.action && recovery === 'retry' && Boolean(props.onRetry);
   const action = props.action ?? (recovery === 'retry' && props.onRetry
     ? { label: recoveryCopy.labels.retry, onClick: props.onRetry }
     : open_model_settings && (recovery === 'model_configuration' || recovery === 'provider_product_activation')
@@ -59,7 +60,7 @@ export function FailureBanner(props: FailureBannerProps) {
           type="button"
           className="shijing-failure-banner__action"
           onClick={action.onClick}
-          disabled={opening}
+          disabled={opening || (isRetryAction && !runtime_ready)}
           aria-busy={opening}
         >
           {action.label}

@@ -54,7 +54,7 @@ export interface NianJingTabProps {
 export function NianJingTab(props: NianJingTabProps) {
   const copy = useProductCopy();
   const tabCopy = copy.nianjingSurface.tab;
-  const { state, replace_snapshot, runtime_ai_client } = useShijingStore();
+  const { state, replace_snapshot, runtime_ai_client, runtime_ready } = useShijingStore();
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<ReadingGenerationFailure | null>(null);
   const [filterTagId, setFilterTagId] = useState<string | null>(null);
@@ -139,23 +139,27 @@ export function NianJingTab(props: NianJingTabProps) {
   );
 
   async function handleGenerate() {
+    if (!runtime_ready || loading) return;
     setLoading(true);
     setFailure(null);
-    const outcome = await generateReadingForStorage({
-      id: newReadingId(),
-      created_at: nowIso(),
-      mirror_kind: 'nianjing',
-      mirror_scope: nianjingScope,
-      related_person_refs: [],
-      concern_tag_refs: activeTagIds,
-      space: state.snapshot,
-      deps: { runtime_ai_client },
-    });
-    setLoading(false);
-    if (outcome.ok) {
-      void replace_snapshot(outcome.next_space);
-    } else {
-      setFailure(outcome.failure);
+    try {
+      const outcome = await generateReadingForStorage({
+        id: newReadingId(),
+        created_at: nowIso(),
+        mirror_kind: 'nianjing',
+        mirror_scope: nianjingScope,
+        related_person_refs: [],
+        concern_tag_refs: activeTagIds,
+        space: state.snapshot,
+        deps: { runtime_ai_client },
+      });
+      if (outcome.ok) {
+        void replace_snapshot(outcome.next_space);
+      } else {
+        setFailure(outcome.failure);
+      }
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -199,7 +203,7 @@ export function NianJingTab(props: NianJingTabProps) {
             {importableReadingId ? <ImportToShiJingButton readingId={importableReadingId} /> : null}
             <GeneratingButton
               className="shijing-nianjing__generate"
-              disabled={loading || !selfNatalReady || activeTagIds.length === 0}
+              disabled={!runtime_ready || loading || !selfNatalReady || activeTagIds.length === 0}
               busy={loading}
               busyLabel={actionLabel}
               onClick={handleGenerate}

@@ -102,6 +102,7 @@
     }
   },
   "Shell": {
+    "webIntroduction": "Explore your birth chart and daily rhythms, then ask questions about your readings.",
     "language": "Language",
     "accessEyebrow": "Nimi Access",
     "accessTitle": "ShiJing cannot reach Nimi right now",

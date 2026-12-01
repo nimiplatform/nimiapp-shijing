@@ -71,10 +71,27 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     replace_snapshot,
     runtime_ai_client,
     conversation_chat_bridge,
+    runtime_ready,
+    connection_signal,
   } = useShijingStore();
   const [loading, setLoading] = useState(false);
   const [failure, setFailure] = useState<ReadingGenerationFailure | null>(null);
   const [question, setQuestion] = useState('');
+  const [sendUnconfirmed, setSendUnconfirmed] = useState(false);
+  const activeSend = useRef<AbortSignal | null>(null);
+  useEffect(() => {
+    if (!connection_signal) return;
+    const interrupted = () => {
+      if (activeSend.current !== connection_signal) return;
+      activeSend.current = null;
+      setLoading(false);
+      setPendingTurnIds([]);
+      setPendingConversation(null);
+      setSendUnconfirmed(true);
+    };
+    connection_signal.addEventListener('abort', interrupted, { once: true });
+    return () => connection_signal.removeEventListener('abort', interrupted);
+  }, [connection_signal]);
   const [search, setSearch] = useState('');
   const owner = useShijingNavigation(), position = useShijingDestination();
   const selectedConversationId = position.id === 'shijing' ? position.conversationId ?? null : null;
@@ -193,6 +210,15 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     pendingConversation == null && !draftingNewQuestion && resultConversation != null && importedIds.length === 0 && seedCount === 0
       ? resultConversation
       : null;
+  function editQuestion(text: string) {
+    // Pin the conversation when typing starts. A fresh archive may contain a newer one after reconnect.
+    if (!question && text.trim() && position.id === 'shijing' && !position.conversationId && !position.newQuestion) {
+      void owner.navigation.replace(followUpConversation
+        ? { id: 'shijing', conversationId: followUpConversation.id }
+        : { id: 'shijing', newQuestion: true });
+    }
+    setQuestion(text);
+  }
   const latestConsultation = latestReadingByMirrorKind({
     readings: state.snapshot.readings,
     mirror_kind: 'shijing',
@@ -202,6 +228,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
   const showLatestCitation = pendingConversation == null && resultIsLatest && latestConsultation != null;
 
   const canAsk =
+    runtime_ready && !selectedConversationUnavailable &&
     question.trim().length > 0 &&
     !loading &&
     (followUpConversation
@@ -210,6 +237,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
 
   async function handleAsk(e?: FormEvent) {
     e?.preventDefault();
+    if (!canAsk || connection_signal?.aborted || activeSend.current) return;
     const submittedEntry = owner.navigation.getSnapshot();
     const selectSavedConversation = (conversationId: string) => {
       const current = owner.navigation.getSnapshot();
@@ -238,27 +266,49 @@ export function ShiJingTab(_props: ShiJingTabProps) {
       setLoading(true);
       setFailure(null);
       setQuestion('');
-      const outcome = await sendConversationFollowUp({
-        space: state.snapshot,
-        conversation_id: followUpConversation.id,
-        question: q,
-        bridge: conversation_chat_bridge,
-      });
-      setLoading(false);
-      if (!outcome.ok) {
-        setPendingConversation({
-          ...pending.conversation,
-          turns: pending.conversation.turns.filter((turn) => !pending.pendingTurnIds.includes(turn.id)),
+      setSendUnconfirmed(false);
+      const sendToken = connection_signal ?? new AbortController().signal;
+      activeSend.current = sendToken;
+      try {
+        const outcome = await sendConversationFollowUp({
+          space: state.snapshot,
+          conversation_id: followUpConversation.id,
+          question: q,
+          bridge: conversation_chat_bridge,
         });
+        if (connection_signal?.aborted) return;
+        if (!outcome.ok) {
+          setPendingConversation({
+            ...pending.conversation,
+            turns: pending.conversation.turns.filter((turn) => !pending.pendingTurnIds.includes(turn.id)),
+          });
+          setPendingTurnIds([]);
+          setFailure(followUpFailureAsReadingFailure(outcome.failure, followUpConversation.source_reading_ids));
+          return;
+        }
+        const persistence = await replace_snapshot(outcome.next_space);
+        if (connection_signal?.aborted) return;
+        if (!persistenceWriteSucceeded(persistence)) {
+          setPendingTurnIds([]);
+          setPendingConversation(null);
+          setSendUnconfirmed(true);
+          return;
+        }
+        setPendingConversation(null);
         setPendingTurnIds([]);
-        setFailure(followUpFailureAsReadingFailure(outcome.failure, followUpConversation.source_reading_ids));
-        return;
+        selectSavedConversation(followUpConversation.id);
+      } catch {
+        if (!connection_signal?.aborted) {
+          setPendingTurnIds([]);
+          setPendingConversation(null);
+          setSendUnconfirmed(true);
+        }
+      } finally {
+        if (activeSend.current === sendToken) {
+          activeSend.current = null;
+          setLoading(false);
+        }
       }
-      const persistence = await replace_snapshot(outcome.next_space);
-      if (!persistenceWriteSucceeded(persistence)) return;
-      setPendingConversation(null);
-      setPendingTurnIds([]);
-      selectSavedConversation(followUpConversation.id);
       return;
     }
     const now = new Date();
@@ -289,77 +339,99 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     setLoading(true);
     setFailure(null);
     setQuestion('');
-    const id = newReadingId();
-    const outcome = await generateReadingForStorage({
-      id,
-      created_at: createdAt,
-      mirror_kind: 'shijing',
-      mirror_scope: consultationMirrorScopeFor(sourceReadingIds),
-      related_person_refs: [],
-      concern_tag_refs: readingConcernTagIds,
-      cited_reading_ids: sourceReadingIds,
-      ...(seedMemoryIds.length > 0 ? { cited_event_memory_refs: seedMemoryIds } : {}),
-      ...(seedPlanIds.length > 0 ? { cited_plan_item_refs: seedPlanIds } : {}),
-      question: q,
-      space: state.snapshot,
-      deps: { runtime_ai_client },
-    });
-    setLoading(false);
-    if (!outcome.ok) {
-      setPendingConversation({
-        ...pending.conversation,
-        turns: pending.conversation.turns.filter((turn) => !pending.pendingTurnIds.includes(turn.id)),
+    setSendUnconfirmed(false);
+    const sendToken = connection_signal ?? new AbortController().signal;
+    activeSend.current = sendToken;
+    try {
+      const id = newReadingId();
+      const outcome = await generateReadingForStorage({
+        id,
+        created_at: createdAt,
+        mirror_kind: 'shijing',
+        mirror_scope: consultationMirrorScopeFor(sourceReadingIds),
+        related_person_refs: [],
+        concern_tag_refs: readingConcernTagIds,
+        cited_reading_ids: sourceReadingIds,
+        ...(seedMemoryIds.length > 0 ? { cited_event_memory_refs: seedMemoryIds } : {}),
+        ...(seedPlanIds.length > 0 ? { cited_plan_item_refs: seedPlanIds } : {}),
+        question: q,
+        space: state.snapshot,
+        deps: { runtime_ai_client },
       });
+      if (connection_signal?.aborted) return;
+      if (!outcome.ok) {
+        setPendingConversation({
+          ...pending.conversation,
+          turns: pending.conversation.turns.filter((turn) => !pending.pendingTurnIds.includes(turn.id)),
+        });
+        setPendingTurnIds([]);
+        setFailure(outcome.failure);
+        return;
+      }
+      // Append a consultation conversation thread. The "save question as
+      // EventMemory" path is currently hidden from UI; re-enable here once
+      // AI integration decides whether it should come back.
+      const conv: Conversation = {
+        id: convId,
+        created_at: createdAt,
+        source_reading_ids: sourceReadingIds,
+        concern_tag_refs: selectedArchiveConcernIds,
+        turns: [
+          {
+            id: pending.conversation.turns[0]?.id ?? newConversationTurnId(),
+            role: 'user',
+            body: q,
+            cited_reading_ids: [],
+            cited_event_memory_refs: seedMemoryIds.slice(),
+            cited_plan_item_refs: seedPlanIds.slice(),
+            created_at: createdAt,
+          } satisfies ConversationTurn,
+          {
+            id: pending.pendingTurnIds[0] ?? newConversationTurnId(),
+            role: 'ai',
+            body: (outcome.reading.output as ShiJingMirrorOutput).answer,
+            cited_reading_ids: sourceReadingIds,
+            cited_event_memory_refs: outcome.reading.cited_event_memory_refs.slice(),
+            cited_plan_item_refs: outcome.reading.cited_plan_item_refs.slice(),
+            created_at: createdAt,
+          } satisfies ConversationTurn,
+        ],
+      };
+      const nextSpace = {
+        ...outcome.next_space,
+        conversations: [...outcome.next_space.conversations, conv],
+      };
+      const persistence = await replace_snapshot(nextSpace);
+      if (connection_signal?.aborted) return;
+      if (!persistenceWriteSucceeded(persistence)) {
+        setPendingTurnIds([]);
+        setPendingConversation(null);
+        setSendUnconfirmed(true);
+        return;
+      }
+      setPendingConversation(null);
       setPendingTurnIds([]);
-      setFailure(outcome.failure);
-      return;
+      setSelectedArchiveConcernIds([]);
+      setDismissedArchiveConcernIds([]);
+      selectSavedConversation(convId);
+      dispatch({ type: 'shijing/clear-import-bus' });
+      dispatch({ type: 'shijing/clear-seed-memory' });
+      dispatch({ type: 'shijing/clear-seed-plan' });
+    } catch {
+      if (!connection_signal?.aborted) {
+        setPendingTurnIds([]);
+        setPendingConversation(null);
+        setSendUnconfirmed(true);
+      }
+    } finally {
+      if (activeSend.current === sendToken) {
+        activeSend.current = null;
+        setLoading(false);
+      }
     }
-    // Append a consultation conversation thread. The "save question as
-    // EventMemory" path is currently hidden from UI; re-enable here once
-    // AI integration decides whether it should come back.
-    const conv: Conversation = {
-      id: convId,
-      created_at: createdAt,
-      source_reading_ids: sourceReadingIds,
-      concern_tag_refs: selectedArchiveConcernIds,
-      turns: [
-        {
-          id: pending.conversation.turns[0]?.id ?? newConversationTurnId(),
-          role: 'user',
-          body: q,
-          cited_reading_ids: [],
-          cited_event_memory_refs: seedMemoryIds.slice(),
-          cited_plan_item_refs: seedPlanIds.slice(),
-          created_at: createdAt,
-        } satisfies ConversationTurn,
-        {
-          id: pending.pendingTurnIds[0] ?? newConversationTurnId(),
-          role: 'ai',
-          body: (outcome.reading.output as ShiJingMirrorOutput).answer,
-          cited_reading_ids: sourceReadingIds,
-          cited_event_memory_refs: outcome.reading.cited_event_memory_refs.slice(),
-          cited_plan_item_refs: outcome.reading.cited_plan_item_refs.slice(),
-          created_at: createdAt,
-        } satisfies ConversationTurn,
-      ],
-    };
-    const nextSpace = {
-      ...outcome.next_space,
-      conversations: [...outcome.next_space.conversations, conv],
-    };
-    const persistence = await replace_snapshot(nextSpace);
-    if (!persistenceWriteSucceeded(persistence)) return;
-    setPendingConversation(null);
-    setPendingTurnIds([]);
-    setSelectedArchiveConcernIds([]);
-    setDismissedArchiveConcernIds([]);
-    selectSavedConversation(convId);
-    dispatch({ type: 'shijing/clear-import-bus' });
-    dispatch({ type: 'shijing/clear-seed-memory' });
-    dispatch({ type: 'shijing/clear-seed-plan' });
   }
 
-  const chatActive = pendingConversation != null || (!draftingNewQuestion && resultConversation != null && importedIds.length === 0 && seedCount === 0);
+  const chatActive = (selectedConversationUnavailable && !!question) || pendingConversation != null || (!draftingNewQuestion && resultConversation != null && importedIds.length === 0 && seedCount === 0);
   const historyLookupText = search.trim().length > 0 ? search : chatActive ? '' : question;
   const filteredConversations = useMemo(
     () =>
@@ -377,7 +449,8 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     [chatActive, conversations, copy, question, search, state.snapshot.concern_tags],
   );
   const sessionGroups = groupConversations(filteredConversations, copy);
-  const askReason = loading
+  const askReason = !runtime_ready ? copy.shijing.sendPaused
+    : selectedConversationUnavailable ? copy.shijing.positionUnavailable : loading
     ? ''
     : question.trim().length === 0
       ? ''
@@ -423,6 +496,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     });
     if (!activation) return;
     if (activation.tags !== state.snapshot.concern_tags) {
+      if (!runtime_ready) return;
       const status = await replace_snapshot({ ...state.snapshot, concern_tags: activation.tags });
       if (status.kind !== 'idle' && status.kind !== 'saved') return;
     }
@@ -463,7 +537,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     setFailure(null);
   }
 
-  if (selectedConversationUnavailable) return <section className="shijing-tab shijing-shijing" data-mirror-kind="shijing"><InlineAlert tone="warning">
+  if (selectedConversationUnavailable && !question) return <section className="shijing-tab shijing-shijing" data-mirror-kind="shijing"><InlineAlert tone="warning">
     <p>{copy.shijing.positionUnavailable}</p>
     <Button onClick={() => owner.open({ id: 'shijing', newQuestion: true })}>{copy.shijing.newQuestion}</Button>
   </InlineAlert></section>;
@@ -474,6 +548,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
       data-mirror-kind="shijing"
       aria-label={copy.mirrorKindLabels.shijing}
     >
+      {sendUnconfirmed && <p role="status">{copy.shijing.sendUnconfirmed}</p>}
       <div className="shijing-ask__layout" data-rail-visible={owner.sidebarVisible}>
         {owner.sidebarVisible ? <ShiJingHistoryRail
           search={search}
@@ -520,7 +595,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
                 submitting={loading}
                 textareaRef={composerRef}
                 onSubmit={handleAsk}
-                onQuestionChange={setQuestion}
+                onQuestionChange={editQuestion}
                 onClearSeed={clearSeedItem}
               />
             </>
@@ -556,7 +631,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
                 submitting={loading}
                 textareaRef={composerRef}
                 onSubmit={handleAsk}
-                onQuestionChange={setQuestion}
+                onQuestionChange={editQuestion}
                 onClearSeed={clearSeedItem}
                 footerSlot={<ContextFocusBar tags={state.snapshot.concern_tags} />}
               />

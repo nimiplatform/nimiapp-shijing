@@ -15,6 +15,8 @@ export const ZH_SHIJING_COPY: ProductCopy['shijing'] = {
     earlier: '更早',
   },
   sessionDateLabel: (month, day) => `${month}月${day}日`,
+  sendPaused: '连接恢复后可以发送，草稿保留在此页。',
+  sendUnconfirmed: '上一次发送结果尚未确认。重连后请先查看提问记录。',
   sourceMissing: '尚无可引用的解读',
   relationshipSourceStale: '这份合镜解读已失效。可以移除引用，或回到合镜更新后重新带入。',
   removeReadingReference: '移除引用',

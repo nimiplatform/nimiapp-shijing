@@ -83,6 +83,7 @@ export function YueJingTab(props: YueJingTabProps) {
     persistence_status,
     persistence_client,
     runtime_ai_client,
+    runtime_ready,
   } = useShijingStore();
   const [loading, setLoading] = useState(false);
   const [generatingDate, setGeneratingDate] = useState<string | null>(null);
@@ -166,7 +167,7 @@ export function YueJingTab(props: YueJingTabProps) {
   );
 
   async function handleGenerate(targetDate: string = nextGenerationDate ?? today) {
-    if (loading) return;
+    if (!runtime_ready || loading) return;
     const targetTagIds = [...activeTagIds];
     const targetTagIdSet = new Set(targetTagIds);
     let currentSpace = state.snapshot;
@@ -250,7 +251,7 @@ export function YueJingTab(props: YueJingTabProps) {
   // invalidates the attempt and regenerates the month under the new engine.
   const autoGenSignature = `${today}|${state.snapshot.settings.method_profile_id ?? 'default'}|${state.snapshot.self_subject.natal_inputs.birth_datetime_utc}|${activeTagIds.join(',')}`;
   const autoGenAttemptRef = useRef<string | null>(null);
-  const persistenceReady = persistenceReadyForAutoGeneration({
+  const persistenceReady = runtime_ready && persistenceReadyForAutoGeneration({
     persistence_status,
     has_persistence_client: persistence_client !== null,
   });
@@ -334,7 +335,7 @@ export function YueJingTab(props: YueJingTabProps) {
             {latestReading?.id ? <ImportToShiJingButton readingId={latestReading.id} /> : null}
             <GeneratingButton
               className="shijing-yuejing__generate"
-              disabled={loading || !selfNatalReady || activeTagIds.length === 0 || nextGenerationDate === null}
+              disabled={!runtime_ready || loading || !selfNatalReady || activeTagIds.length === 0 || nextGenerationDate === null}
               busy={loading}
               busyLabel={tabCopy.busy}
               onClick={() => {

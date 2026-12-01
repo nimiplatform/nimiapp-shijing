@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'react';
 import { DatePicker } from '@nimiplatform/kit/ui';
 import { useProductCopy } from '../../i18n/copy.ts';
+import { useShijingStore } from '../../state/shijing-store.tsx';
 import type { ShiJingSpace } from '../../../domain/shijing-space.ts';
 import type { MingJingChart } from '../../../domain/mingjing.ts';
 import { computeEventResonance } from '../../astrology/engines/bazi/bazi-event-resonance.ts';
@@ -27,6 +28,7 @@ export function MingJingEvents({
   readonly onSpaceChange: (next: ShiJingSpace) => void;
 }) {
   const copy = useProductCopy();
+  const { runtime_ready } = useShijingStore();
   const m = copy.mingjing.events;
   const tendencyLabels = copy.tendencyClassLabels;
   const [date, setDate] = useState('');
@@ -44,6 +46,7 @@ export function MingJingEvents({
   }, [chart, events]);
 
   function handleAdd() {
+    if (!runtime_ready) return;
     if (!date || body.trim().length === 0) {
       setError(true);
       return;
@@ -71,6 +74,7 @@ export function MingJingEvents({
   }
 
   function handleDelete(id: string) {
+    if (!runtime_ready) return;
     const outcome = deleteEventMemory(space, id);
     if (outcome.ok) onSpaceChange(outcome.next_space);
   }
@@ -112,7 +116,7 @@ export function MingJingEvents({
             onChange={(e) => setBody(e.target.value)}
           />
         </label>
-        <button type="button" className="shijing-mj-events__add" onClick={handleAdd}>
+        <button type="button" className="shijing-mj-events__add" disabled={!runtime_ready} onClick={handleAdd}>
           {m.add}
         </button>
       </div>
@@ -161,6 +165,7 @@ export function MingJingEvents({
                     type="button"
                     className="shijing-mj-events__delete"
                     aria-label={m.delete}
+                    disabled={!runtime_ready}
                     onClick={() => handleDelete(event.id)}
                   >
                     ×

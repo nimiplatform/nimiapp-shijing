@@ -16,6 +16,7 @@ import {
   type ProfileSensitiveAccess,
 } from '../privacy/profile-sensitive-access.ts';
 import { useShijingStore } from '../state/shijing-store.tsx';
+import { useDeleteConfirmation } from '../state/use-delete-confirmation.ts';
 import { persistenceWriteSucceeded } from '../state/persistence-bridge.ts';
 import { NatalFields } from '../natal/natal-fields.tsx';
 import {
@@ -89,14 +90,14 @@ export function PersonEditor({
   dialogTitle,
   onSavedPerson,
 }: PersonEditorProps) {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const [meta, setMeta] = useState<PersonMetaDraft>(emptyMeta);
   const [natal, setNatal] = useState<SelfNatalDraft>(emptyNatalDraft);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [localDrawerOpen, setLocalDrawerOpen] = useState(false);
   const [editingPersonId, setEditingPersonId] = useState<string | null>(null);
-  const [confirmingDelete, setConfirmingDelete] = useState<Person | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useDeleteConfirmation<Person>(runtime_ready);
   const isDialogMode = mode === 'dialog';
   const drawerOpen = isDialogMode ? open : localDrawerOpen;
   const persons = state.snapshot.persons;
@@ -196,6 +197,7 @@ export function PersonEditor({
   }
 
   async function savePerson() {
+    if (!runtime_ready) return;
     // A Person is a first-class astrology subject (SJG-PROD-06): it carries
     // its own complete natal inputs rather than inheriting the self subject's.
     const built = buildSelfNatalInputs(natal);
@@ -237,6 +239,7 @@ export function PersonEditor({
   }
 
   async function confirmDelete() {
+    if (!runtime_ready) return;
     const person = confirmingDelete;
     if (!person) return;
     const outcome = deletePerson(state.snapshot, person.id);
@@ -341,7 +344,7 @@ export function PersonEditor({
                   onClick={() => {
                     void openDeleteConfirm(p);
                   }}
-                  disabled={profileSensitiveAccess.verificationPending}
+                  disabled={!runtime_ready || profileSensitiveAccess.verificationPending}
                   aria-label={copy.people.deletePersonAria(personListDisplayName(p))}
                 >
                   {copy.common.delete}
@@ -441,11 +444,12 @@ export function PersonEditor({
                     </p>
                   ) : null}
 
+                  {!runtime_ready && <p role="status">{copy.common.savePaused}</p>}
                   <div className="sjp-actions sjp-actions--drawer">
                     <Button
                       type="submit"
                       tone="primary"
-                      disabled={meta.display_name.trim().length === 0}
+                      disabled={!runtime_ready || meta.display_name.trim().length === 0}
                       leadingIcon={
                         <svg
                           width="18"

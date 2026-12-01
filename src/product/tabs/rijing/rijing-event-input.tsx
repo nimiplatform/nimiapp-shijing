@@ -34,7 +34,7 @@ export interface RiJingEventInputProps {
 
 export function RiJingEventInput(props: RiJingEventInputProps) {
   const copy = useProductCopy();
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const [draft, setDraft] = useState('');
   const [submission, setSubmission] = useState<
     | { kind: 'idle' }
@@ -43,6 +43,7 @@ export function RiJingEventInput(props: RiJingEventInputProps) {
   >({ kind: 'idle' });
 
   async function onAdd() {
+    if (!runtime_ready) return;
     const body = draft.trim();
     if (body.length === 0) {
       setSubmission({ kind: 'empty' });
@@ -81,7 +82,7 @@ export function RiJingEventInput(props: RiJingEventInputProps) {
     nimiToast.success(copy.rijing.eventInput.successHint);
   }
 
-  const disabled = draft.trim().length === 0;
+  const disabled = !runtime_ready || draft.trim().length === 0;
   const hintNode = (() => {
     if (submission.kind === 'empty') {
       return (
@@ -130,6 +131,10 @@ export function RiJingEventInput(props: RiJingEventInputProps) {
           >
             {hintNode}
           </div>
+        ) : !runtime_ready && draft.trim().length > 0 ? (
+          <p className="shijing-rijing__event-input-hint" role="status">
+            {copy.common.savePaused}
+          </p>
         ) : null}
         <button
           type="button"

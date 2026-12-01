@@ -17,12 +17,14 @@ export function HeJingPendingView({
   canGenerate,
   patternSupported,
   loading,
+  disabled = false,
   onGenerate,
 }: {
   readonly workspace: HeJingWorkspace;
   readonly canGenerate: boolean;
   readonly patternSupported: boolean;
   readonly loading: boolean;
+  readonly disabled?: boolean;
   readonly onGenerate: () => void;
 }) {
   const copy = useProductCopy().hejingSurface;
@@ -51,7 +53,7 @@ export function HeJingPendingView({
                 type="button"
                 className="shijing-hejing__pending-cta"
                 onClick={onGenerate}
-                disabled={loading}
+                disabled={loading || disabled}
               >
                 {loading ? copy.generatingAdvice : copy.generateHejing}
               </button>

@@ -1,4 +1,5 @@
 import { useProductCopy } from '../../i18n/copy.ts';
+import { useShijingStore } from '../../state/shijing-store.tsx';
 import type { MingJingZiweiNatalMirrorOutput } from '../../../domain/mirror-output.ts';
 import type { ReadingGenerationFailure } from '../../../domain/reading.ts';
 import { FailureBanner } from '../shared/failure-banner.tsx';
@@ -34,6 +35,7 @@ export function MingJingZiweiReadingView({
   readonly onGenerate: () => void;
 }) {
   const copy = useProductCopy();
+  const { runtime_ready } = useShijingStore();
   const r = copy.mingjing.reading;
   const z = copy.mingjing.ziweiReading;
 
@@ -47,7 +49,7 @@ export function MingJingZiweiReadingView({
         <GeneratingButton
           className="shijing-mj-reading__generate"
           onClick={onGenerate}
-          disabled={loading}
+          disabled={loading || !runtime_ready}
           busy={loading}
           busyLabel={r.generating}
         >

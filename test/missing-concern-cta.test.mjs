@@ -65,6 +65,6 @@ test('NianJing missing natal inputs use the same readable notice pattern as YueJ
   assert.doesNotMatch(nianjingTabSource, /selfNatalReady\s*\?\s*failure/);
   assert.match(
     nianjingTabSource,
-    /disabled=\{loading \|\| !selfNatalReady \|\| activeTagIds\.length === 0\}/,
+    /disabled=\{!runtime_ready \|\| loading \|\| !selfNatalReady \|\| activeTagIds\.length === 0\}/,
   );
 });

@@ -1,4 +1,5 @@
 import { useProductCopy } from '../../i18n/copy.ts';
+import { useShijingStore } from '../../state/shijing-store.tsx';
 import type { MingJingQizhengNatalMirrorOutput } from '../../../domain/mirror-output.ts';
 import type { ReadingGenerationFailure } from '../../../domain/reading.ts';
 import { FailureBanner } from '../shared/failure-banner.tsx';
@@ -29,6 +30,7 @@ export function MingJingQizhengReadingView({
   readonly heroTitle: string;
 }) {
   const copy = useProductCopy();
+  const { runtime_ready } = useShijingStore();
   const r = copy.mingjing.reading;
   const q = copy.mingjing.qizhengReading;
   const x = copy.mingjing.qizhengExplore;
@@ -44,7 +46,7 @@ export function MingJingQizhengReadingView({
         <GeneratingButton
           className="shijing-qz-cta__button"
           onClick={onGenerate}
-          disabled={loading}
+          disabled={loading || !runtime_ready}
           busy={loading}
           busyLabel={r.generating}
         >

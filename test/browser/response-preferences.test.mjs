@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 test('response preferences retain failed drafts, serialize saves, and flush before leaving', async () => {
   const server = await createServer({
     root: fileURLToPath(new URL('../../', import.meta.url)),
+    cacheDir: '.nimi/local/response-preferences-vite-cache',
     server: { host: '127.0.0.1', port: 0 },
   });
   let browser;

@@ -29,6 +29,7 @@ import {
   upsertEventMemory,
 } from '../../memories/memory-editor-state.ts';
 import { useShijingStore } from '../../state/shijing-store.tsx';
+import { useDeleteConfirmation } from '../../state/use-delete-confirmation.ts';
 import { useShijingNavigation } from '../../navigation/app-navigation.tsx';
 import { persistenceWriteSucceeded } from '../../state/persistence-bridge.ts';
 import { ArrowUpIcon } from '../shijing/shijing-icons.tsx';
@@ -75,7 +76,7 @@ export interface NianJingEventRecorderProps {
 
 export function NianJingEventRecorder(props: NianJingEventRecorderProps) {
   const c = useProductCopy().nianjingSurface.eventRecorder;
-  const { state, dispatch, replace_snapshot } = useShijingStore();
+  const { state, dispatch, replace_snapshot, runtime_ready } = useShijingStore();
   const { open } = useShijingNavigation();
   const today = todayIsoDate();
   const tagId = props.concernTag.id;
@@ -87,7 +88,7 @@ export function NianJingEventRecorder(props: NianJingEventRecorderProps) {
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
-  const [confirmingDelete, setConfirmingDelete] = useState<EventMemory | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useDeleteConfirmation<EventMemory>(runtime_ready);
 
   // The framing phase hasn't started yet — there is nothing past to record.
   const isFuture = props.rangeStart > today;
@@ -105,6 +106,7 @@ export function NianJingEventRecorder(props: NianJingEventRecorderProps) {
   }, [state.snapshot.event_memories, tagId, props.rangeStart, props.rangeEnd, props.fixedDate]);
 
   async function commit(memory: EventMemory, onOk: () => void) {
+    if (!runtime_ready) return;
     const outcome = upsertEventMemory(state.snapshot, memory);
     if (!outcome.ok) {
       const detail =
@@ -158,6 +160,7 @@ export function NianJingEventRecorder(props: NianJingEventRecorderProps) {
   }
 
   async function confirmDelete() {
+    if (!runtime_ready) return;
     const memory = confirmingDelete;
     if (!memory) return;
     const outcome = deleteEventMemory(state.snapshot, memory.id);
@@ -230,7 +233,7 @@ export function NianJingEventRecorder(props: NianJingEventRecorderProps) {
                   type="button"
                   className="shijing-nianjing__rec-save"
                   onClick={saveNew}
-                  disabled={draft.trim().length === 0}
+                  disabled={!runtime_ready || draft.trim().length === 0}
                   aria-label={c.save}
                 >
                   <ArrowUpIcon className="shijing-nianjing__rec-save-icon" />
@@ -294,7 +297,7 @@ export function NianJingEventRecorder(props: NianJingEventRecorderProps) {
                         type="button"
                         data-primary
                         disabled={
-                          editDraft.trim().length === 0 || editDraft.trim() === m.body
+                          !runtime_ready || editDraft.trim().length === 0 || editDraft.trim() === m.body
                         }
                         onClick={() => saveEdit(m)}
                       >
@@ -331,6 +334,7 @@ export function NianJingEventRecorder(props: NianJingEventRecorderProps) {
                         <button
                           type="button"
                           aria-label={c.deleteAria}
+                          disabled={!runtime_ready}
                           onClick={() => setConfirmingDelete(m)}
                         >
                           ✕

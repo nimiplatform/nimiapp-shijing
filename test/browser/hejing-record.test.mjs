@@ -29,6 +29,15 @@ test('HeJing edits preserve shared memory metadata and failed saves retain the d
     const original = await page.evaluate(() => window.hejingTest.peek().event_memories[0]);
     await page.getByRole('button', { name: '编辑这条记录', exact: true }).click();
     await page.getByRole('textbox', { name: '发生了什么', exact: true }).fill('保留所有参与者的新描述');
+    await page.evaluate(() => window.dispatchEvent(new Event('test-pause')));
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('status').filter({ hasText: '重新连接' }).waitFor();
+    assert.equal(await dialog.getByRole('button', { name: '保存记录', exact: true }).isDisabled(), true);
+    assert.equal(await dialog.getByRole('button', { name: '取消', exact: true }).isEnabled(), true);
+    assert.equal(await dialog.getByRole('textbox', { name: '发生了什么', exact: true }).isEditable(), true);
+    await page.evaluate(() => window.dispatchEvent(new Event('test-restore')));
+    await dialog.getByRole('status').waitFor({ state: 'detached' });
+    assert.equal(await dialog.getByRole('textbox', { name: '发生了什么', exact: true }).inputValue(), '保留所有参与者的新描述');
     await page.evaluate(() => { window.hejingTest.failNext = true; });
     await page.getByRole('button', { name: '保存记录', exact: true }).click();
     await page.getByRole('alert').filter({ hasText: '没能保存' }).waitFor();
@@ -59,6 +68,14 @@ test('HeJing edits preserve shared memory metadata and failed saves retain the d
     assert.equal(await page.getByRole('button', { name: /^相处记录/ }).getAttribute('aria-pressed'), 'true');
     const created = await page.evaluate(() => window.hejingTest.peek().event_memories.find(item => item.body === '较早发生的相处经历'));
     assert.deepEqual(created.person_refs, [{ kind: 'person', id: firstPersonId(original) }]);
+    await revealed.getByRole('button', { name: /删除/ }).click();
+    await dialog.waitFor();
+    await page.evaluate(() => window.dispatchEvent(new Event('test-pause')));
+    await dialog.waitFor({ state: 'hidden' });
+    await page.evaluate(() => window.dispatchEvent(new Event('test-restore')));
+    await revealed.getByRole('button', { name: /删除/ }).click();
+    await dialog.getByRole('button', { name: '取消', exact: true }).click();
+    assert.deepEqual(await page.evaluate(() => window.hejingTest.peek().event_memories.find(item => item.body === '较早发生的相处经历')), created);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

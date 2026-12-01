@@ -9,7 +9,7 @@
 
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ActionMenu, type NimiMenuItem } from '@nimiplatform/kit/ui';
-import { useShijingStore } from '../state/shijing-store.tsx';
+import { InitialPersistenceFailure, useShijingStore } from '../state/shijing-store.tsx';
 import { PrimaryTabBar } from '../navigation/tab-router.tsx';
 import { useShijingDestination, useShijingNavigation } from '../navigation/app-navigation.tsx';
 import type {
@@ -27,7 +27,6 @@ import { usePersistedUiLanguageSync } from '../settings/ui-language-switch.tsx';
 import { MethodProfileSelect } from '../settings/method-profile-select.tsx';
 import { commitMethodProfile } from '../settings/method-profile-state.ts';
 import type { MethodProfileId } from '../../domain/algorithm.ts';
-import { describePersistenceError } from '../persistence/persistence-error-detail.ts';
 import { initialMingJingStartupGuideDismissed } from '../tabs/mingjing/mingjing-startup-guide.ts';
 import { shouldGatePrimaryTabForIntake } from '../onboarding/startup-intake.ts';
 import { MingJingIntakeGate } from '../onboarding/mingjing-intake-gate.tsx';
@@ -85,7 +84,7 @@ export interface ShijingShellProps {
 }
 
 export function ShijingShell(props: ShijingShellProps) {
-  const { state, replace_snapshot, persistence_status } = useShijingStore();
+  const { state, replace_snapshot, persistence_status, runtime_ready } = useShijingStore();
   const { open, navigation } = useShijingNavigation();
   const destination = useShijingDestination();
   const activeTab = destination.id === 'settings' ? null : destination.id;
@@ -138,6 +137,7 @@ export function ShijingShell(props: ShijingShellProps) {
   }));
 
   function handleMethodProfileChange(methodProfileId: MethodProfileId) {
+    if (!runtime_ready) return;
     void replace_snapshot(commitMethodProfile(state.snapshot, methodProfileId));
   }
 
@@ -158,6 +158,7 @@ export function ShijingShell(props: ShijingShellProps) {
               id="shijing-global-method-profile"
               value={state.snapshot.settings.method_profile_id}
               onChange={handleMethodProfileChange}
+              disabled={!runtime_ready}
               className="shijing-topbar__method-select"
               aria-label={copy.methodProfile.algorithm}
             />
@@ -204,9 +205,7 @@ export function ShijingShell(props: ShijingShellProps) {
             </p>
           ) : null}
           {persistence_status.kind === 'error' ? (
-            <p className="shijing-shell__error" role="alert">
-              {copy.shell.persistenceFailed(describePersistenceError(persistence_status.error))}
-            </p>
+            <InitialPersistenceFailure status={persistence_status} />
           ) : null}
           <Suspense
             fallback={

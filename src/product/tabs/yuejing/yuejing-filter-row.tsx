@@ -91,7 +91,7 @@ function FilterPill(props: {
 
 function YueJingConcernEditorPopover(props: { readonly onClose: () => void }) {
   const YUEJING_COPY = useProductCopy().yuejingSurface;
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const [draftInput, setDraftInput] = useState('');
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const tags = state.snapshot.concern_tags;
@@ -124,6 +124,7 @@ function YueJingConcernEditorPopover(props: { readonly onClose: () => void }) {
   }, [props]);
 
   function commitTags(next: readonly ConcernTag[]) {
+    if (!runtime_ready) return;
     void replace_snapshot({ ...state.snapshot, concern_tags: next });
   }
 
@@ -239,6 +240,7 @@ function YueJingConcernEditorPopover(props: { readonly onClose: () => void }) {
                 <button
                   type="button"
                   className="shijing-yuejing__editor-remove"
+                  disabled={!runtime_ready}
                   onClick={() => archiveTag(tag.id)}
                 >
                   {YUEJING_COPY.concernEditor.remove}
@@ -270,7 +272,7 @@ function YueJingConcernEditorPopover(props: { readonly onClose: () => void }) {
                     <button
                       type="button"
                       className="shijing-yuejing__editor-add"
-                      disabled={atLimit}
+                      disabled={atLimit || !runtime_ready}
                       onClick={() => {
                         if (s.kind === 'archived') {
                           activateExisting(s.id);
@@ -297,7 +299,7 @@ function YueJingConcernEditorPopover(props: { readonly onClose: () => void }) {
           placeholder={YUEJING_COPY.concernEditor.customPlaceholder}
           disabled={atLimit}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !atLimit && draftInput.trim().length > 0) {
+            if (e.key === 'Enter' && runtime_ready && !atLimit && draftInput.trim().length > 0) {
               e.preventDefault();
               addCustom();
             }
@@ -306,7 +308,7 @@ function YueJingConcernEditorPopover(props: { readonly onClose: () => void }) {
         <button
           type="button"
           className="shijing-yuejing__editor-add"
-          disabled={atLimit || draftInput.trim().length === 0}
+          disabled={!runtime_ready || atLimit || draftInput.trim().length === 0}
           onClick={addCustom}
         >
           {YUEJING_COPY.concernEditor.add}

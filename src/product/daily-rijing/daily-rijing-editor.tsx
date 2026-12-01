@@ -13,7 +13,7 @@ import { useShijingStore } from '../state/shijing-store.tsx';
 import { commitDailyRiJing, dailyRiJingSettingsOf } from './daily-rijing-state.ts';
 
 export function DailyRiJingEditor() {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const current = dailyRiJingSettingsOf(state.snapshot);
   const [timeDraft, setTimeDraft] = useState(current.time);
@@ -24,6 +24,7 @@ export function DailyRiJingEditor() {
   }, [current.time]);
 
   async function save(next: DailyRiJingSettings) {
+    if (!runtime_ready) return;
     const outcome = commitDailyRiJing(state.snapshot, next);
     if (!outcome.ok) {
       nimiToast.danger(copy.dailyRiJing.saveFailed(outcome.code));
@@ -74,7 +75,7 @@ export function DailyRiJingEditor() {
           <span className="sjp-label">{copy.dailyRiJing.enable}</span>
           <Toggle
             checked={current.enabled}
-            disabled={saving}
+            disabled={saving || !runtime_ready}
             ariaLabel={copy.dailyRiJing.enable}
             onValueChange={(enabled) => void save({ ...current, enabled })}
           />
@@ -87,7 +88,7 @@ export function DailyRiJingEditor() {
             type="time"
             step={60}
             value={timeDraft}
-            disabled={saving}
+            disabled={saving || !runtime_ready}
             onChange={onTimeChange}
           />
         </div>

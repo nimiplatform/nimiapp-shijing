@@ -90,7 +90,7 @@ export function NianJingFilterRow(props: {
 
 function ConcernEditorPopover(props: { readonly onClose: () => void }) {
   const NIANJING_COPY = useProductCopy().nianjingSurface;
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const [draftInput, setDraftInput] = useState('');
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const tags = state.snapshot.concern_tags;
@@ -123,6 +123,7 @@ function ConcernEditorPopover(props: { readonly onClose: () => void }) {
   }, [props]);
 
   function commitTags(next: readonly ConcernTag[]) {
+    if (!runtime_ready) return;
     void replace_snapshot({ ...state.snapshot, concern_tags: next });
   }
 
@@ -238,6 +239,7 @@ function ConcernEditorPopover(props: { readonly onClose: () => void }) {
                 <button
                   type="button"
                   className="shijing-nianjing__editor-remove"
+                  disabled={!runtime_ready}
                   onClick={() => archiveTag(tag.id)}
                 >
                   {NIANJING_COPY.concernEditor.remove}
@@ -269,7 +271,7 @@ function ConcernEditorPopover(props: { readonly onClose: () => void }) {
                     <button
                       type="button"
                       className="shijing-nianjing__editor-add"
-                      disabled={atLimit}
+                      disabled={atLimit || !runtime_ready}
                       onClick={() => {
                         if (s.kind === 'archived') {
                           activateExisting(s.id);
@@ -296,7 +298,7 @@ function ConcernEditorPopover(props: { readonly onClose: () => void }) {
           placeholder={NIANJING_COPY.concernEditor.customPlaceholder}
           disabled={atLimit}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !atLimit && draftInput.trim().length > 0) {
+            if (e.key === 'Enter' && runtime_ready && !atLimit && draftInput.trim().length > 0) {
               e.preventDefault();
               addCustom();
             }
@@ -305,7 +307,7 @@ function ConcernEditorPopover(props: { readonly onClose: () => void }) {
         <button
           type="button"
           className="shijing-nianjing__editor-add"
-          disabled={atLimit || draftInput.trim().length === 0}
+          disabled={!runtime_ready || atLimit || draftInput.trim().length === 0}
           onClick={addCustom}
         >
           {NIANJING_COPY.concernEditor.add}

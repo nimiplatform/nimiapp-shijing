@@ -15,6 +15,8 @@ export const EN_SHIJING_COPY: ProductCopy['shijing'] = {
     earlier: 'Earlier',
   },
   sessionDateLabel: (month, day) => `${month}/${day}`,
+  sendPaused: 'Your draft stays on this page. You can send it once reconnected.',
+  sendUnconfirmed: 'The last send could not be confirmed. Check your question history after reconnecting.',
   sourceMissing: 'No cited reading is available yet',
   relationshipSourceStale: 'This relationship reading is out of date. Remove it, or refresh it in Relationship Mirror and bring it back.',
   removeReadingReference: 'Remove reference',

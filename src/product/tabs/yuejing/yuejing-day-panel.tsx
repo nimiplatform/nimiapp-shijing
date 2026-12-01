@@ -8,6 +8,7 @@ import type { PlanItem } from '../../../domain/plan-item.ts';
 
 import { newEventMemoryId, newPlanItemId } from '../../ids/index.ts';
 import { useShijingStore } from '../../state/shijing-store.tsx';
+import { useDeleteConfirmation } from '../../state/use-delete-confirmation.ts';
 import { useShijingNavigation } from '../../navigation/app-navigation.tsx';
 import { persistenceWriteSucceeded } from '../../state/persistence-bridge.ts';
 import { trimmedConcernLabel as yuejingTagLabel } from '../../concern-tags/concern-presets.ts';
@@ -25,7 +26,7 @@ export function YueJingDayPanel(props: {
 }) {
   const TENDENCY_CLASS_LABELS = useProductCopy().tendencyClassLabels;
   const YUEJING_COPY = useProductCopy().yuejingSurface;
-  const { state, dispatch, replace_snapshot } = useShijingStore();
+  const { state, dispatch, replace_snapshot, runtime_ready } = useShijingStore();
   const { open } = useShijingNavigation();
   const [draft, setDraft] = useState('');
   // In-place editing state for the 已记录 list. `editingId` is the id
@@ -34,10 +35,10 @@ export function YueJingDayPanel(props: {
   // different date.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
-  const [confirmingDelete, setConfirmingDelete] = useState<{
+  const [confirmingDelete, setConfirmingDelete] = useDeleteConfirmation<{
     readonly id: string;
     readonly body: string;
-  } | null>(null);
+  }>(runtime_ready);
   const panelRef = useRef<HTMLElement | null>(null);
   const kind = classifyDay(props.date, props.today);
   const isPlan = kind === 'future';
@@ -84,6 +85,7 @@ export function YueJingDayPanel(props: {
   );
 
   async function saveEntry() {
+    if (!runtime_ready) return;
     const body = draft.trim();
     if (body.length === 0) return;
     const ts = nowIso();
@@ -138,7 +140,7 @@ export function YueJingDayPanel(props: {
   }
 
   async function commitEdit() {
-    if (!editingId) return;
+    if (!runtime_ready || !editingId) return;
     const body = editDraft.trim();
     if (body.length === 0) return;
     const ts = nowIso();
@@ -166,6 +168,7 @@ export function YueJingDayPanel(props: {
   // retrieval (`admissible_use: 'eligible_for_retrieval'`), so a destructive
   // delete needs a deliberate confirmation step (ConfirmDialog below).
   async function confirmDelete() {
+    if (!runtime_ready) return;
     const record = confirmingDelete;
     if (!record) return;
     const id = record.id;
@@ -332,7 +335,7 @@ export function YueJingDayPanel(props: {
               type="button"
               className="shijing-yuejing__panel-save"
               onClick={saveEntry}
-              disabled={draft.trim().length === 0}
+              disabled={!runtime_ready || draft.trim().length === 0}
             >
               <PencilIcon />
               <span>{saveLabel}</span>
@@ -382,7 +385,7 @@ export function YueJingDayPanel(props: {
                             type="button"
                             className="shijing-yuejing__panel-record-confirm"
                             disabled={
-                              editDraft.trim().length === 0 || editDraft.trim() === r.body
+                              !runtime_ready || editDraft.trim().length === 0 || editDraft.trim() === r.body
                             }
                             onClick={commitEdit}
                           >
@@ -418,6 +421,7 @@ export function YueJingDayPanel(props: {
                             <button
                               type="button"
                               data-action="delete"
+                              disabled={!runtime_ready}
                               aria-label={YUEJING_COPY.dayPanel.deleteRecordAriaLabel(recordKind)}
                               onClick={() => setConfirmingDelete({ id: r.id, body: r.body })}
                             >

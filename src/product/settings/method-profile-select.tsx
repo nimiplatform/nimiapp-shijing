@@ -9,6 +9,7 @@ import { useProductCopy } from '../i18n/copy.ts';
 export interface MethodProfileSelectProps {
   readonly value?: MethodProfileId;
   readonly onChange: (methodProfileId: MethodProfileId) => void;
+  readonly disabled?: boolean;
   readonly id?: string;
   readonly className?: string;
   readonly 'aria-label'?: string;
@@ -17,6 +18,7 @@ export interface MethodProfileSelectProps {
 export function MethodProfileSelect({
   value,
   onChange,
+  disabled,
   id,
   className,
   'aria-label': ariaLabel,
@@ -25,6 +27,7 @@ export function MethodProfileSelect({
   return (
     <SjpSelect
       id={id}
+      disabled={disabled}
       value={value ?? DEFAULT_METHOD_PROFILE_ID}
       onValueChange={(nextValue) => onChange(nextValue as MethodProfileId)}
       options={ADMITTED_METHOD_PROFILE_IDS.map((methodProfileId) => ({

@@ -19,7 +19,7 @@ export function usePersistedUiLanguageSync() {
 }
 
 export function UiLanguageSwitch() {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const { i18n } = useTranslation();
   const copy = useProductCopy();
   const [saving, setSaving] = useState(false);
@@ -29,13 +29,13 @@ export function UiLanguageSwitch() {
       UI_LANGUAGES.map((language) => ({
         value: language,
         label: copy.uiLanguageLabels[language],
-        disabled: saving,
+        disabled: saving || !runtime_ready,
       })),
-    [copy, saving],
+    [copy, saving, runtime_ready],
   );
 
   async function changeLanguage(next: string) {
-    if (next === value || saving) return;
+    if (!runtime_ready || next === value || saving) return;
     const outcome = commitUiLanguage(state.snapshot, next);
     if (!outcome.ok) {
       nimiToast.danger(copy.uiLanguage.saveFailed(outcome.error.code));

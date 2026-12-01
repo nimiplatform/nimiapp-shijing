@@ -56,12 +56,15 @@ interface ShijingStoreValue {
   readonly dispatch: Dispatch<ShijingTransientAction>;
   readonly replace_snapshot: (snapshot: ShiJingSpace) => Promise<PersistenceLifecycleStatus>;
   readonly persistence_status: PersistenceLifecycleStatus;
+  readonly retry_load: (() => void) | null;
   readonly persistence_client: PersistenceClient | null;
   readonly runtime_ai_client: RuntimeAiClient;
   readonly conversation_chat_bridge: ConversationChatBridge;
   readonly presence_verification_client: PresenceVerificationClient;
   // App AIConfig readiness mirrored from the shell app store: null = not yet
   // observed, false = observed not-ready, true = observed ready.
+  readonly runtime_ready: boolean;
+  readonly connection_signal?: AbortSignal;
   readonly ai_config_ready: boolean | null;
   readonly open_runtime_ai_recovery: OpenRuntimeAiRecovery | null;
   readonly open_model_settings: (() => void) | null;
@@ -79,6 +82,8 @@ function productUnmountedStatus(client: PersistenceClient): PersistenceLifecycle
 
 interface ShijingStoreProviderProps {
   readonly snapshot: ShiJingSpace;
+  readonly connectionPaused?: boolean;
+  readonly connectionSignal?: AbortSignal;
   readonly persistenceClient?: PersistenceClient | null;
   readonly persistenceDebounceMs?: number;
   readonly runtimeAiClient?: RuntimeAiClient;
@@ -103,6 +108,15 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
   );
   const [initialPersistenceLoadState, setInitialPersistenceLoadState] =
     useState<InitialPersistenceLoadState>(props.persistenceClient ? 'pending' : 'ready');
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const retryLoad = useCallback(() => setLoadAttempt(attempt => attempt + 1), []);
+  const canRetryLoad = !props.connectionPaused && !!props.persistenceClient && (
+    initialPersistenceLoadState === 'failed'
+    || (persistenceStatus.kind === 'error' && persistenceStatus.error.kind === 'save_write_failed')
+  );
+  const [loadedClient, setLoadedClient] = useState<PersistenceClient | null>(null);
+  const loadedOnce = useRef(false);
+  const runtimeReady = !props.connectionPaused && (!props.persistenceClient || loadedClient === props.persistenceClient);
   const saverRef = useRef<DebouncedSaver | null>(null);
   const lastSavedRef = useRef<ShiJingSpace | null>(null);
   // Once the product unmounts (including after the Nimi session was
@@ -116,6 +130,10 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
   }, []);
 
   useEffect(() => {
+    if (props.connectionPaused) {
+      setLoadedClient(null);
+      return;
+    }
     if (!props.persistenceClient) {
       initialize(props.snapshot);
       saverRef.current = null;
@@ -124,6 +142,7 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
       return;
     }
     const client = props.persistenceClient;
+    setLoadedClient(null);
     setPersistenceStatus({ kind: 'loading', adapter: client.adapter_kind });
     setInitialPersistenceLoadState('pending');
     lastSavedRef.current = null;
@@ -133,7 +152,7 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
       on_status: setPersistenceStatus,
     });
     void loadInitialSnapshot(client).then((outcome) => {
-      if (cancelled) return;
+      if (cancelled || props.connectionSignal?.aborted) return;
       if (outcome.status.kind === 'loaded' && outcome.snapshot) {
         rawDispatch({
           type: 'snapshot/replace',
@@ -142,8 +161,13 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
         lastSavedRef.current = outcome.snapshot;
         initialize(outcome.snapshot);
       } else if (outcome.status.kind === 'loaded') {
+        rawDispatch({ type: 'snapshot/replace', snapshot: props.snapshot });
         lastSavedRef.current = props.snapshot;
         initialize(props.snapshot);
+      }
+      if (outcome.status.kind === 'loaded') {
+        loadedOnce.current = true;
+        setLoadedClient(client);
       }
       setPersistenceStatus(outcome.status);
       setInitialPersistenceLoadState(outcome.status.kind === 'loaded' ? 'ready' : 'failed');
@@ -155,11 +179,14 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
       saverRef.current = null;
       lastSavedRef.current = null;
     };
-  }, [props.persistenceClient, props.persistenceDebounceMs, props.snapshot, initialize]);
+  }, [loadAttempt, props.connectionPaused, props.connectionSignal, props.persistenceClient, props.persistenceDebounceMs, props.snapshot, initialize]);
 
   const replaceSnapshot = useCallback(async (snapshot: ShiJingSpace): Promise<PersistenceLifecycleStatus> => {
     const client = props.persistenceClient;
     const saver = saverRef.current;
+    if (props.connectionPaused || props.connectionSignal?.aborted) {
+      return { kind: 'error', adapter: 'nimi_storage', error: { kind: 'save_write_failed', adapter: 'nimi_storage', cause: 'runtime_connection_lost' } };
+    }
     if (!client) {
       rawDispatch({ type: 'snapshot/replace', snapshot });
       return { kind: 'idle' };
@@ -167,7 +194,7 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
     if (!mountedRef.current) {
       return productUnmountedStatus(client);
     }
-    if (initialPersistenceLoadState !== 'ready') {
+    if (!runtimeReady || initialPersistenceLoadState !== 'ready') {
       return persistenceStatus.kind === 'error'
         ? persistenceStatus
         : { kind: 'loading', adapter: client.adapter_kind };
@@ -178,12 +205,17 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
     if (!mountedRef.current) {
       return productUnmountedStatus(client);
     }
-    const status = await saveSnapshotNow(client, snapshot, setPersistenceStatus);
+    const signal = props.connectionSignal;
+    if (signal?.aborted) return productUnmountedStatus(client);
+    const status = await saveSnapshotNow(client, snapshot, next => {
+      if (mountedRef.current && !signal?.aborted) setPersistenceStatus(next);
+    });
+    if (!mountedRef.current || signal?.aborted) return productUnmountedStatus(client);
     if (status.kind !== 'saved') return status;
     lastSavedRef.current = snapshot;
     rawDispatch({ type: 'snapshot/replace', snapshot });
     return status;
-  }, [initialPersistenceLoadState, persistenceStatus, props.persistenceClient]);
+  }, [initialPersistenceLoadState, persistenceStatus, props.connectionPaused, props.connectionSignal, props.persistenceClient, runtimeReady]);
 
   const dispatch = useCallback<Dispatch<ShijingTransientAction>>((action) => {
     rawDispatch(action);
@@ -224,10 +256,13 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
       dispatch,
       replace_snapshot: replaceSnapshot,
       persistence_status: persistenceStatus,
+      retry_load: canRetryLoad ? retryLoad : null,
       persistence_client: props.persistenceClient ?? null,
       runtime_ai_client: runtimeAiClient,
       conversation_chat_bridge: conversationChatBridge,
       presence_verification_client: presenceVerificationClient,
+      runtime_ready: runtimeReady,
+      connection_signal: props.connectionSignal,
       ai_config_ready: props.aiConfigReady ?? null,
       open_runtime_ai_recovery: props.openRuntimeAiRecovery ?? null,
       open_model_settings: props.openModelSettings ?? null,
@@ -238,10 +273,13 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
       replaceSnapshot,
       persistenceStatus,
       props.persistenceClient,
+      canRetryLoad, retryLoad,
       runtimeAiClient,
       conversationChatBridge,
       presenceVerificationClient,
       props.aiConfigReady,
+      props.connectionSignal,
+      runtimeReady,
       props.openRuntimeAiRecovery,
       props.openModelSettings,
     ],
@@ -249,9 +287,9 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
 
   const hasPersistenceClient = props.persistenceClient !== null && props.persistenceClient !== undefined;
   const initialPersistenceLoadPending =
-    hasPersistenceClient && initialPersistenceLoadState === 'pending';
+    !loadedOnce.current && (props.connectionPaused || (hasPersistenceClient && initialPersistenceLoadState === 'pending'));
   const initialPersistenceLoadFailed =
-    hasPersistenceClient && initialPersistenceLoadState === 'failed';
+    !loadedOnce.current && hasPersistenceClient && initialPersistenceLoadState === 'failed';
 
   return (
     <ShijingStoreContext.Provider value={value}>
@@ -264,13 +302,15 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
   );
 }
 
-function InitialPersistenceFailure(props: {
+export function InitialPersistenceFailure(props: {
   readonly status: Extract<PersistenceLifecycleStatus, { readonly kind: 'error' }>;
 }) {
   const copy = useProductCopy();
+  const { retry_load } = useShijingStore();
   return (
     <p className="shijing-shell__error" role="alert" data-testid="shijing-persistence-load-failed">
       {copy.shell.persistenceFailed(describePersistenceError(props.status.error))}
+      {retry_load && <button type="button" onClick={retry_load}>{copy.shell.retryLoad}</button>}
     </p>
   );
 }

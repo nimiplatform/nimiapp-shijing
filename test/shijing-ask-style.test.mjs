@@ -216,7 +216,7 @@ test('Ask ShiJing concern sync effect preserves identical array state', () => {
 });
 
 test('Ask ShiJing switches to a chat window once a conversation exists', () => {
-  assert.match(shijingTabSource, /const chatActive = pendingConversation != null \|\| \(!draftingNewQuestion && resultConversation != null/);
+  assert.match(shijingTabSource, /pendingConversation != null \|\| \(!draftingNewQuestion && resultConversation != null/);
   assert.match(
     shijingTabSource,
     /data-chat-active=\{chatActive \? 'true' : 'false'\}/,
@@ -295,7 +295,7 @@ test('Ask ShiJing immediately previews a submitted question in the chat thread',
   );
   assert.match(
     shijingTabSource,
-    /const chatActive = pendingConversation != null \|\| \(!draftingNewQuestion && resultConversation != null/,
+    /pendingConversation != null \|\| \(!draftingNewQuestion && resultConversation != null/,
   );
 });
 

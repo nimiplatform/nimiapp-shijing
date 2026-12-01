@@ -61,7 +61,7 @@ export default defineConfig({
   optimizeDeps: { entries: ['index.html'] },
   server: {
     watch: {
-      ignored: ['**/dist/**', '**/dist-mobile/**', '**/android/**/build/**', '**/android/app/src/main/assets/public/**'],
+      ignored: ['**/.nimi/local/**', '**/dist/**', '**/dist-mobile/**', '**/dist-web/**', '**/android/**/build/**', '**/android/app/src/main/assets/public/**'],
     },
   },
   resolve: {

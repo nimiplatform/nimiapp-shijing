@@ -18,7 +18,7 @@ import { commitMethodProfile } from './method-profile-state.ts';
 import { persistenceWriteSucceeded } from '../state/persistence-bridge.ts';
 
 export function MethodProfileEditor() {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const current = state.snapshot.settings.method_profile_id ?? DEFAULT_METHOD_PROFILE_ID;
   const capabilityRows = deriveMethodProfileCapabilityRows(copy);
@@ -27,6 +27,7 @@ export function MethodProfileEditor() {
   const [capabilitiesOpen, setCapabilitiesOpen] = useState(false);
 
   async function onChange(value: MethodProfileId) {
+    if (!runtime_ready) return;
     const next = commitMethodProfile(state.snapshot, value);
     const persistence = await replace_snapshot(next);
     if (!persistenceWriteSucceeded(persistence)) {
@@ -64,6 +65,7 @@ export function MethodProfileEditor() {
         <MethodProfileSelect
           id="method-profile"
           value={current}
+          disabled={!runtime_ready}
           onChange={onChange}
         />
       </div>

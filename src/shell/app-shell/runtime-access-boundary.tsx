@@ -23,6 +23,13 @@ export function RuntimeAccessBoundary({ platform }: { platform: ShijingPlatform 
       </Surface>
     </AmbientBackground>;
   }
+  if (platform.kind === 'web') {
+    return <NimiAppAccessGate retainWebView language={language} title={getProductCopy(language).brandName} externalAccountControl
+      webApp={{ iconUrl: new URL('../../../assets/app-artwork.png', import.meta.url).href,
+        description: t('Shell.webIntroduction'), introductionUrl: '/apps/shijing?from=shijing' }}>
+      {view => <ProductArea key={view.viewKey} scope={view.scope} platform={platform} />}
+    </NimiAppAccessGate>;
+  }
   return <NimiAppAccessGate language={language} title={getProductCopy(language).brandName} externalAccountControl={platform.kind !== 'desktop'} fallback={platform.kind === 'desktop' ? nativeFailure : undefined}>
     {scope => <ProductArea scope={scope} platform={platform} />}
   </NimiAppAccessGate>;

@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'react';
 import { DatePicker } from '@nimiplatform/kit/ui';
 import { useProductCopy } from '../../i18n/copy.ts';
+import { useShijingStore } from '../../state/shijing-store.tsx';
 import type { ShiJingSpace } from '../../../domain/shijing-space.ts';
 import type { RectificationCandidate } from '../../../domain/rectification.ts';
 import { rectifyBirthTime, applyRectifiedBirthTime } from '../../astrology/birth-time-rectification.ts';
@@ -28,6 +29,7 @@ export function MingJingRectify({
   readonly onClose?: () => void;
 }) {
   const copy = useProductCopy();
+  const { runtime_ready } = useShijingStore();
   const r = copy.mingjing.rectify;
   const e = copy.mingjing.events;
   const [date, setDate] = useState('');
@@ -49,6 +51,7 @@ export function MingJingRectify({
   }
 
   function handleAdd() {
+    if (!runtime_ready) return;
     if (!date || body.trim().length === 0) {
       setError(true);
       return;
@@ -76,11 +79,13 @@ export function MingJingRectify({
   }
 
   function handleDelete(id: string) {
+    if (!runtime_ready) return;
     const result = deleteEventMemory(space, id);
     if (result.ok) onSpaceChange(result.next_space);
   }
 
   function handleAdopt(candidate: RectificationCandidate) {
+    if (!runtime_ready) return;
     const corrected = applyRectifiedBirthTime(space.self_subject.natal_inputs, candidate.representative_time);
     if (!corrected) return;
     onSpaceChange({ ...space, self_subject: { ...space.self_subject, natal_inputs: corrected } });
@@ -134,7 +139,7 @@ export function MingJingRectify({
           <span className="shijing-mj-events__sr">{e.bodyLabel}</span>
           <input type="text" value={body} placeholder={e.bodyPlaceholder} onChange={(ev) => setBody(ev.target.value)} />
         </label>
-        <button type="button" className="shijing-mj-events__add" onClick={handleAdd}>{e.add}</button>
+        <button type="button" className="shijing-mj-events__add" disabled={!runtime_ready} onClick={handleAdd}>{e.add}</button>
       </div>
       {error ? <p className="shijing-mj-events__error" role="alert">{e.invalidHint}</p> : null}
 
@@ -144,7 +149,7 @@ export function MingJingRectify({
             <li key={event.id}>
               <span>{event.occurred_at.slice(0, 10)}</span>
               <span className="shijing-mj-rectify__event-body">{event.body}</span>
-              <button type="button" aria-label={e.delete} onClick={() => handleDelete(event.id)}>×</button>
+              <button type="button" aria-label={e.delete} disabled={!runtime_ready} onClick={() => handleDelete(event.id)}>×</button>
             </li>
           ))}
         </ul>
@@ -192,7 +197,7 @@ export function MingJingRectify({
                         .join('、') || '—'}
                     </p>
                   ) : null}
-                  <button type="button" className="shijing-mj-rectify__adopt" onClick={() => handleAdopt(c)}>
+                  <button type="button" className="shijing-mj-rectify__adopt" disabled={!runtime_ready} onClick={() => handleAdopt(c)}>
                     {r.adopt}
                   </button>
                 </li>

@@ -62,7 +62,7 @@ export function InlineConcernEditorPopover({
   removeLabel ??= c.remove;
   addLabel ??= c.add;
   customPlaceholder ??= c.customPlaceholder;
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const [draftInput, setDraftInput] = useState('');
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const tags = state.snapshot.concern_tags;
@@ -94,6 +94,7 @@ export function InlineConcernEditorPopover({
   }, [onClose]);
 
   function commitTags(next: readonly ConcernTag[]) {
+    if (!runtime_ready) return;
     void replace_snapshot({ ...state.snapshot, concern_tags: next });
   }
 
@@ -203,6 +204,7 @@ export function InlineConcernEditorPopover({
                 <button
                   type="button"
                   className={cx('remove')}
+                  disabled={!runtime_ready}
                   onClick={() => archiveTag(tag.id)}
                 >
                   {removeLabel}
@@ -232,7 +234,7 @@ export function InlineConcernEditorPopover({
                     <button
                       type="button"
                       className={cx('add')}
-                      disabled={atLimit}
+                      disabled={!runtime_ready || atLimit}
                       onClick={() => {
                         if (s.kind === 'archived') {
                           activateExisting(s.id);
@@ -261,7 +263,7 @@ export function InlineConcernEditorPopover({
           onKeyDown={(e) => {
             if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
             e.preventDefault();
-            if (!atLimit && draftInput.trim().length > 0) {
+            if (runtime_ready && !atLimit && draftInput.trim().length > 0) {
               addCustom();
             }
           }}
@@ -269,7 +271,7 @@ export function InlineConcernEditorPopover({
         <button
           type="button"
           className={cx('add')}
-          disabled={atLimit || draftInput.trim().length === 0}
+          disabled={!runtime_ready || atLimit || draftInput.trim().length === 0}
           onClick={addCustom}
         >
           {addLabel}

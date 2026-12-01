@@ -17,6 +17,7 @@ import { generateReadingForStorage } from '../reading/generate-and-store.ts';
 import { latestMingJingRelationshipReading } from '../reading/reading-selectors.ts';
 import { persistenceWriteSucceeded } from '../state/persistence-bridge.ts';
 import { useShijingStore } from '../state/shijing-store.tsx';
+import { useDeleteConfirmation } from '../state/use-delete-confirmation.ts';
 import { relationshipNatalMirrorScopeForToday } from './mirror-scope-helpers.ts';
 import { FailureBanner } from './shared/failure-banner.tsx';
 import { useShijingNavigation } from '../navigation/app-navigation.tsx';
@@ -56,7 +57,7 @@ export function HeJingTab() {
   const productCopy = useProductCopy();
   const copy = productCopy.hejingSurface;
   const HEJING_RELATIONSHIP_TYPES = copy.relationshipTypes;
-  const { state, dispatch, replace_snapshot, runtime_ai_client } = useShijingStore();
+  const { state, dispatch, replace_snapshot, runtime_ai_client, runtime_ready } = useShijingStore();
   const navigation = useShijingNavigation();
   const currentMethodProfileId = state.snapshot.settings.method_profile_id ?? DEFAULT_METHOD_PROFILE_ID;
   // Workspaces come from real Persons only — sample workspaces live exclusively
@@ -108,7 +109,7 @@ export function HeJingTab() {
     open: false,
     editing: null,
   });
-  const [confirmingDelete, setConfirmingDelete] = useState<HeJingTrackRecord | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useDeleteConfirmation<HeJingTrackRecord>(runtime_ready);
   const methodSupport = useMemo(
     () => hejingMethodSupportState(currentMethodProfileId),
     [currentMethodProfileId],
@@ -215,7 +216,7 @@ export function HeJingTab() {
   }
 
   async function handleGenerateAdvice() {
-    if (!selectedPersonRef || loading) return;
+    if (!runtime_ready || !selectedPersonRef || loading) return;
     setLoading(true);
     setFailure(null);
     try {
@@ -266,6 +267,7 @@ export function HeJingTab() {
   }
 
   async function handleConfirmDelete() {
+    if (!runtime_ready) return;
     const record = confirmingDelete;
     if (!record) return;
     const outcome = deleteEventMemory(state.snapshot, record.id);
@@ -351,7 +353,7 @@ export function HeJingTab() {
                 </div>
                 <div className="shijing-hejing__toolbar-actions">
                   {hasGeneratedRelationship && canGenerate ? (
-                    <button type="button" className="is-ghost" onClick={handleGenerateAdvice} disabled={loading}>
+                    <button type="button" className="is-ghost" onClick={handleGenerateAdvice} disabled={loading || !runtime_ready}>
                       {ICONS.refresh}
                       {loading ? copy.generatingAdvice : copy.regenerate}
                     </button>
@@ -408,6 +410,7 @@ export function HeJingTab() {
                       canGenerate={canGenerate}
                       patternSupported={patternSupport.supported}
                       loading={loading}
+                      disabled={!runtime_ready}
                       onGenerate={handleGenerateAdvice}
                     />
                   )}
@@ -416,6 +419,7 @@ export function HeJingTab() {
                 <HeJingTrackView
                   records={trackRecords}
                   revealedRecordId={revealedRecordId}
+                  deleteDisabled={!runtime_ready}
                   onRecord={() => openRecordDialog()}
                   onEdit={handleEditTrackRecord}
                   onDelete={setConfirmingDelete}

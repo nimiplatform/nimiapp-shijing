@@ -23,7 +23,7 @@ const EXTRA_INSTRUCTIONS_COMMIT_DELAY_MS = 600;
 const EXTRA_INSTRUCTIONS_MAX_LENGTH = 500;
 
 export function ResponsePreferencesEditor() {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const currentPreferences = state.snapshot.settings.response_preferences;
   const [saving, setSaving] = useState(false);
@@ -34,7 +34,7 @@ export function ResponsePreferencesEditor() {
   // short debounce, and on unmount — typing no longer validates and persists
   // the whole snapshot per keystroke.
   async function commitDraft(nextDraft: ResponsePreferences, announce = true): Promise<boolean> {
-    if (savingRef.current) return false;
+    if (!runtime_ready || savingRef.current) return false;
     const value = extraDraftRef.current;
     const outcome = commitResponsePreferences(state.snapshot, { ...nextDraft, extra_instructions: value });
     if (!outcome.ok) {
@@ -68,9 +68,9 @@ export function ResponsePreferencesEditor() {
   const extraDraftRef = useRef(extraDraft);
   const committedExtraRef = useRef(extraDraft);
   const extraCommitTimerRef = useRef<number | null>(null);
-  const latestRef = useRef({ commitDraft, currentPreferences });
+  const latestRef = useRef({ commitDraft, currentPreferences, runtime_ready });
   useEffect(() => {
-    latestRef.current = { commitDraft, currentPreferences };
+    latestRef.current = { commitDraft, currentPreferences, runtime_ready };
   });
 
   const flushExtraDraft = useCallback(() => {
@@ -78,6 +78,7 @@ export function ResponsePreferencesEditor() {
       window.clearTimeout(extraCommitTimerRef.current);
       extraCommitTimerRef.current = null;
     }
+    if (!latestRef.current.runtime_ready) return;
     const value = extraDraftRef.current;
     if (value === committedExtraRef.current) return;
     void latestRef.current.commitDraft(
@@ -92,7 +93,9 @@ export function ResponsePreferencesEditor() {
     extraDraftRef.current = value;
     if (extraCommitTimerRef.current !== null) {
       window.clearTimeout(extraCommitTimerRef.current);
+      extraCommitTimerRef.current = null;
     }
+    if (!runtime_ready) return;
     extraCommitTimerRef.current = window.setTimeout(
       flushExtraDraft,
       EXTRA_INSTRUCTIONS_COMMIT_DELAY_MS,
@@ -139,7 +142,7 @@ export function ResponsePreferencesEditor() {
           <label className="sjp-label" htmlFor="resp-tone">{copy.responsePreferences.tone}</label>
           <SjpSelect
             id="resp-tone"
-            disabled={saving}
+            disabled={saving || !runtime_ready}
             value={currentPreferences.tone}
             onValueChange={(v) => commitDraft({ ...currentPreferences, tone: v as ResponseTone })}
             options={RESPONSE_TONES.map((t) => ({ value: t, label: copy.responseToneLabels[t] }))}
@@ -150,7 +153,7 @@ export function ResponsePreferencesEditor() {
           <label className="sjp-label" htmlFor="resp-length">{copy.responsePreferences.length}</label>
           <SjpSelect
             id="resp-length"
-            disabled={saving}
+            disabled={saving || !runtime_ready}
             value={currentPreferences.length}
             onValueChange={(v) => commitDraft({ ...currentPreferences, length: v as ResponseLength })}
             options={RESPONSE_LENGTHS.map((l) => ({ value: l, label: copy.responseLengthLabels[l] }))}
@@ -162,7 +165,7 @@ export function ResponsePreferencesEditor() {
         <label className="sjp-label" htmlFor="resp-language">{copy.responsePreferences.aiLanguage}</label>
         <SjpSelect
           id="resp-language"
-          disabled={saving}
+          disabled={saving || !runtime_ready}
           value={currentPreferences.language}
           onValueChange={(v) => commitDraft({ ...currentPreferences, language: v })}
           options={RESPONSE_LANGUAGES.map((l) => ({
@@ -192,11 +195,12 @@ export function ResponsePreferencesEditor() {
             {extraDraft.length}/{EXTRA_INSTRUCTIONS_MAX_LENGTH}
           </span>
         </div>
+        {!runtime_ready ? <p role="status">{copy.common.savePaused}</p> : null}
         {extraDraft !== (currentPreferences.extra_instructions ?? '') ? (
           <button
             type="button"
             className="sjp-btn"
-            disabled={saving}
+            disabled={saving || !runtime_ready}
             onClick={flushExtraDraft}
           >
             {copy.responsePreferences.saveButton}

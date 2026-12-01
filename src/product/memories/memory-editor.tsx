@@ -18,6 +18,7 @@ import {
 import { newEventMemoryId } from '../ids/index.ts';
 import { SjpSelect } from '../components/sjp-select.tsx';
 import { useShijingStore } from '../state/shijing-store.tsx';
+import { useDeleteConfirmation } from '../state/use-delete-confirmation.ts';
 import { persistenceWriteSucceeded } from '../state/persistence-bridge.ts';
 import { deleteEventMemory, upsertEventMemory } from './memory-editor-state.ts';
 import { cascadeOnEntityRemoval } from '../reading/cascade-delete.ts';
@@ -47,12 +48,12 @@ function emptyDraft(): MemoryDraft {
 }
 
 export function MemoryEditor() {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const [draft, setDraft] = useState<MemoryDraft>(emptyDraft);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [confirmingDelete, setConfirmingDelete] = useState<EventMemory | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useDeleteConfirmation<EventMemory>(runtime_ready);
 
   // Close drawer on Escape. Inlining the state setters here (rather than
   // calling closeDrawer) keeps the effect's dependency list honest.
@@ -81,6 +82,7 @@ export function MemoryEditor() {
   }
 
   async function add() {
+    if (!runtime_ready) return;
     const ts = nowIso();
     const memory: EventMemory = {
       id: draft.id,
@@ -123,6 +125,7 @@ export function MemoryEditor() {
   }
 
   async function confirmDelete() {
+    if (!runtime_ready) return;
     const memory = confirmingDelete;
     if (!memory) return;
     const outcome = deleteEventMemory(state.snapshot, memory.id);
@@ -205,6 +208,7 @@ export function MemoryEditor() {
                 type="button"
                 className="sjp-btn sjp-btn--ghost"
                 onClick={() => setConfirmingDelete(m)}
+                disabled={!runtime_ready}
                 aria-label={copy.memory.deleteRecordAria}
               >
                 {copy.common.delete}
@@ -322,11 +326,12 @@ export function MemoryEditor() {
                     </p>
                   ) : null}
 
+                  {!runtime_ready && <p role="status">{copy.common.savePaused}</p>}
                   <div className="sjp-actions sjp-actions--drawer">
                     <Button
                       type="submit"
                       tone="primary"
-                      disabled={draft.body.trim().length === 0}
+                      disabled={!runtime_ready || draft.body.trim().length === 0}
                       leadingIcon={
                         <svg
                           width="18"

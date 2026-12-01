@@ -47,8 +47,8 @@ export interface HeJingRecordDialogProps {
 }
 
 export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
-  const copy = useProductCopy().hejingSurface;
-  const { state, replace_snapshot } = useShijingStore();
+  const { hejingSurface: copy, common } = useProductCopy();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const [draft, setDraft] = useState('');
   const [draftDate, setDraftDate] = useState(dailyMirrorScopeForToday().date);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
 
   async function save() {
     const body = draft.trim();
-    if (body.length === 0 || !draftDate || saving) return;
+    if (!runtime_ready || body.length === 0 || !draftDate || saving) return;
     const memory: EventMemory = props.editing
       ? {
           ...props.editing,
@@ -145,6 +145,7 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
               <code>({error})</code>
             </p>
           ) : null}
+          {!runtime_ready && <p role="status">{common.savePaused}</p>}
         </DialogBody>
         <DialogFooter>
           <div className="shijing-hejing-record__actions">
@@ -154,7 +155,7 @@ export function HeJingRecordDialog(props: HeJingRecordDialogProps) {
             <button
               type="button"
               className="shijing-hejing-record__save"
-              disabled={draft.trim().length === 0 || !draftDate || saving}
+              disabled={!runtime_ready || draft.trim().length === 0 || !draftDate || saving}
               onClick={() => void save()}
             >
               {saving ? copy.recordSaving : copy.recordDialogSave}

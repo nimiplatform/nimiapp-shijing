@@ -412,6 +412,7 @@ export function HeJingActionSection({
 export function HeJingTrackView({
   records,
   revealedRecordId,
+  deleteDisabled = false,
   onRecord,
   onEdit,
   onDelete,
@@ -419,6 +420,7 @@ export function HeJingTrackView({
 }: {
   readonly records: readonly HeJingTrackRecord[];
   readonly revealedRecordId?: string | null;
+  readonly deleteDisabled?: boolean;
   readonly onRecord: () => void;
   readonly onEdit: (record: HeJingTrackRecord) => void;
   readonly onDelete: (record: HeJingTrackRecord) => void;
@@ -474,7 +476,7 @@ export function HeJingTrackView({
                   <button type="button" onClick={() => onEdit(record)}>
                     {copy.trackEditLabel}
                   </button>
-                  <button type="button" data-tone="danger" onClick={() => onDelete(record)}>
+                  <button type="button" data-tone="danger" disabled={deleteDisabled} onClick={() => onDelete(record)}>
                     {copy.trackDeleteLabel}
                   </button>
                 </span>

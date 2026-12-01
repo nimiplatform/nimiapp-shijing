@@ -17,6 +17,7 @@ import {
 } from '../../domain/concern-tag.ts';
 import { newConcernTagId } from '../ids/index.ts';
 import { useShijingStore } from '../state/shijing-store.tsx';
+import { useDeleteConfirmation } from '../state/use-delete-confirmation.ts';
 import {
   CONCERN_PRESETS,
   type ConcernPreset,
@@ -55,13 +56,13 @@ type Suggestion =
   | { readonly kind: 'preset'; readonly preset: ConcernPreset };
 
 export function ConcernTagControls(props: ConcernTagControlsProps) {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const [draftInput, setDraftInput] = useState('');
-  const [confirmingDelete, setConfirmingDelete] = useState<{
+  const [confirmingDelete, setConfirmingDelete] = useDeleteConfirmation<{
     readonly id: string;
     readonly label: string;
-  } | null>(null);
+  }>(runtime_ready);
   const tags = state.snapshot.concern_tags;
   const active = useMemo(() => tags.filter((t) => t.status === 'active'), [tags]);
   const activeCount = active.length;
@@ -91,6 +92,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
   }, [tags]);
 
   async function commitTags(next: readonly ConcernTag[]) {
+    if (!runtime_ready) return false;
     const persistence = await replace_snapshot({ ...state.snapshot, concern_tags: next });
     if (!persistenceWriteSucceeded(persistence)) return false;
     props.onChange?.(next);
@@ -113,6 +115,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
   }
 
   async function deleteTag(id: string) {
+    if (!runtime_ready) return false;
     // Hard-remove the tag, and strip its id from any event memory that
     // referenced it so no dangling concern_tag_ref is left behind.
     const nextTags = tags.filter((t) => t.id !== id);
@@ -242,6 +245,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
                   <button
                     type="button"
                     className="sjp-concern-row__action sjp-concern-row__action--remove"
+                    disabled={!runtime_ready}
                     onClick={() => archiveTag(tag.id)}
                   >
                     {copy.concerns.remove}
@@ -250,6 +254,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
                     <button
                       type="button"
                       className="sjp-concern-row__action sjp-concern-row__action--delete"
+                      disabled={!runtime_ready}
                       onClick={() =>
                         setConfirmingDelete({ id: tag.id, label: trimmedConcernLabel(tag) })
                       }
@@ -289,7 +294,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
                       <button
                         type="button"
                         className="sjp-concern-row__action sjp-concern-row__action--add"
-                        disabled={atLimit}
+                        disabled={!runtime_ready || atLimit}
                         onClick={() => {
                           if (s.kind === 'archived') {
                             activateExisting(s.id);
@@ -305,6 +310,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
                       <button
                         type="button"
                         className="sjp-concern-row__action sjp-concern-row__action--delete"
+                        disabled={!runtime_ready}
                         onClick={() =>
                           setConfirmingDelete({ id: s.id, label: label.replace(/^#/, '') })
                         }
@@ -333,7 +339,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
             placeholder={copy.concerns.customPlaceholder}
             disabled={atLimit}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !atLimit && draftInput.trim().length > 0) {
+              if (e.key === 'Enter' && runtime_ready && !atLimit && draftInput.trim().length > 0) {
                 e.preventDefault();
                 addCustom();
               }
@@ -343,7 +349,7 @@ export function ConcernTagControls(props: ConcernTagControlsProps) {
             type="button"
             className="sjp-btn sjp-btn--primary"
             onClick={addCustom}
-            disabled={atLimit || parsedPreview.raw_input.trim().length === 0}
+            disabled={!runtime_ready || atLimit || parsedPreview.raw_input.trim().length === 0}
           >
             <svg
               className="sjp-icon"

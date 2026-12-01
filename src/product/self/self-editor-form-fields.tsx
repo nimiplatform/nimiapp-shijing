@@ -14,6 +14,7 @@ export interface SelfEditorFormFieldsProps {
   readonly idPrefix: string;
   readonly errorCode: string | null;
   readonly saving: boolean;
+  readonly runtimeReady: boolean;
   readonly copy: ProductCopy;
   readonly onClose: () => void;
 }
@@ -41,12 +42,13 @@ export function SelfEditorFormFields(props: SelfEditorFormFieldsProps) {
         </p>
       ) : null}
 
+      {!props.runtimeReady && <p role="status">{copy.common.savePaused}</p>}
       <div className="sjp-actions sjp-actions--drawer">
         <Button
           type="submit"
           tone="primary"
           loading={saving}
-          disabled={saving}
+          disabled={saving || !props.runtimeReady}
           leadingIcon={
             <svg
               width="18"

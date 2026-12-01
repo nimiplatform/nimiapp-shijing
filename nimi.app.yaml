@@ -22,9 +22,10 @@ local_development:
   web:
     command: pnpm run dev:web-renderer
     local:
-      origin: https://127.0.0.1:4476
-      redirect_uri: https://127.0.0.1:4476/
+      origin: https://shijing.localhost:4476
+      redirect_uri: https://shijing.localhost:4476/
       client_id: nimi.shijing.web.dev
+      official_web_url: http://127.0.0.1:3000
 metadata:
   summary: 结合四柱与节气等确定性排盘，提供个人节律观察与解读。
   icon: assets/app-artwork.png

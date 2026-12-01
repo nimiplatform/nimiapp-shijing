@@ -17,6 +17,7 @@ import { useState } from 'react';
 import { ConfirmDialog, Tooltip } from '@nimiplatform/kit/ui';
 
 import { useShijingStore } from '../../state/shijing-store.tsx';
+import { useDeleteConfirmation } from '../../state/use-delete-confirmation.ts';
 import { persistenceWriteSucceeded } from '../../state/persistence-bridge.ts';
 import { upsertEventMemory, deleteEventMemory } from '../../memories/memory-editor-state.ts';
 import type { EventMemory } from '../../../domain/event-memory.ts';
@@ -38,9 +39,9 @@ function nowIso(): string {
 
 export function RiJingReferenceList(props: RiJingReferenceListProps) {
   const copy = useProductCopy();
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const [rowStates, setRowStates] = useState<Record<string, RowState>>({});
-  const [confirmingDelete, setConfirmingDelete] = useState<EventMemory | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useDeleteConfirmation<EventMemory>(runtime_ready);
 
   if (props.references.length === 0) return null;
 
@@ -69,6 +70,7 @@ export function RiJingReferenceList(props: RiJingReferenceListProps) {
   }
 
   async function saveEdit(memory: EventMemory) {
+    if (!runtime_ready) return;
     const rowState = rowStates[memory.id];
     if (!rowState || rowState.mode !== 'editing') return;
     const body = rowState.draft.trim();
@@ -103,6 +105,7 @@ export function RiJingReferenceList(props: RiJingReferenceListProps) {
   }
 
   async function confirmDelete() {
+    if (!runtime_ready) return;
     const memory = confirmingDelete;
     if (!memory) return;
     const outcome = deleteEventMemory(state.snapshot, memory.id);
@@ -139,6 +142,7 @@ export function RiJingReferenceList(props: RiJingReferenceListProps) {
                 <button
                   type="button"
                   className="shijing-rijing__ref-edit-save"
+                  disabled={!runtime_ready}
                   onClick={() => saveEdit(memory)}
                 >
                   {copy.common.save}
@@ -179,6 +183,7 @@ export function RiJingReferenceList(props: RiJingReferenceListProps) {
                 <button
                   type="button"
                   className="shijing-rijing__ref-action"
+                  disabled={!runtime_ready}
                   onClick={() => requestDelete(memory)}
                   aria-label={copy.rijing.heroMemories.deleteAction}
                 >

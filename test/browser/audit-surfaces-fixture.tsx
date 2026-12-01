@@ -1,16 +1,20 @@
 // Browser-only fixtures: real components, explicitly isolated test data and
 // persistence. These do not claim protected Runtime or model acceptance.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { NimiThemeProvider, TooltipProvider } from '@nimiplatform/kit/ui';
 import { InMemoryPersistenceAdapter } from '../../src/product/persistence/in-memory-adapter.ts';
+import type { ClearResult, SaveResult } from '../../src/product/persistence/persistence-client.ts';
+import type { ShiJingSpace } from '../../src/domain/shijing-space.ts';
+import type { ConversationChatBridge } from '../../src/product/conversations/conversation-chat-bridge.ts';
 import { ShijingNavigationProvider } from '../../src/product/navigation/app-navigation.tsx';
 import { ShijingStoreProvider } from '../../src/product/state/shijing-store.tsx';
+import { ShiJingTab } from '../../src/product/tabs/shijing-tab.tsx';
 import { ShijingShell } from '../../src/product/shell/shijing-shell.tsx';
 import { LunarBirthDatePicker, type LunarBirthDateChange } from '../../src/product/natal/lunar-birth-date-picker.tsx';
 import { i18n } from '../../src/shell/i18n/index.js';
-import { validConcernTag, validNatalInputs, validPerson, validShiJingSpace } from '../_fixtures.mjs';
+import { validReading, validConversation, validConcernTag, validNatalInputs, validPerson, validShiJingSpace } from '../_fixtures.mjs';
 import '../../src/styles.css';
 
 const params = new URLSearchParams(location.search);
@@ -30,6 +34,60 @@ const initial = {
 };
 const persistence = new InMemoryPersistenceAdapter(initial);
 Object.assign(window, { auditTest: persistence });
+
+class CountingPersistenceAdapter extends InMemoryPersistenceAdapter {
+  private readonly metrics: { saves: number; clears: number };
+
+  constructor(initialSpace: ShiJingSpace | null, metrics: { saves: number; clears: number }) {
+    super(initialSpace);
+    this.metrics = metrics;
+  }
+
+  override async save(snapshot: ShiJingSpace): Promise<SaveResult> {
+    this.metrics.saves += 1;
+    return super.save(snapshot);
+  }
+
+  override async clear(): Promise<ClearResult> {
+    this.metrics.clears += 1;
+    return super.clear();
+  }
+}
+
+const recoverySpace = {
+  ...initial, readings: [validReading({ id: 'r_01', concern_tag_refs: [] })], conversations: [validConversation()],
+};
+
+const throwingConversationBridge: ConversationChatBridge = {
+  send: () => Promise.reject(new Error('unexpected transport crash')),
+};
+
+function WebRecoveryFixture({ shell = false, throwOnAsk = false }: { readonly shell?: boolean; readonly throwOnAsk?: boolean }) {
+  const metricsRef = useRef({ saves: 0, clears: 0 });
+  const createConnection = () => ({
+    controller: new AbortController(),
+    persistence: new CountingPersistenceAdapter(recoverySpace, metricsRef.current),
+  });
+  const [connection, setConnection] = useState<ReturnType<typeof createConnection> | null>(createConnection);
+  useEffect(() => {
+    Object.assign(window, { auditRecovery: metricsRef.current });
+  }, []);
+  return <ShijingNavigationProvider>
+    <div style={shell ? { position: 'fixed', right: 8, bottom: 8, zIndex: 99999, display: 'flex', gap: 6 } : undefined}>
+      <button type="button" onClick={() => {
+        connection?.controller.abort();
+        setConnection(null);
+      }}>Pause test connection</button>
+      <button type="button" onClick={() => setConnection(createConnection())}>Restore test connection</button>
+    </div>
+    <ShijingStoreProvider snapshot={recoverySpace} persistenceClient={connection?.persistence}
+      connectionPaused={!connection} connectionSignal={connection?.controller.signal}
+      conversationChatBridge={throwOnAsk ? throwingConversationBridge : undefined}
+      aiConfigReady={false}>
+      {shell ? <ShijingShell /> : <ShiJingTab />}
+    </ShijingStoreProvider>
+  </ShijingNavigationProvider>;
+}
 
 function KeyboardFixture() {
   const [open, setOpen] = useState(true);
@@ -62,7 +120,11 @@ createRoot(document.getElementById('root')!).render(
   <I18nextProvider i18n={i18n}>
     <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
       <TooltipProvider>
-        {params.get('surface') === 'keyboard' ? <KeyboardFixture /> : (
+        {params.get('surface') === 'keyboard' ? <KeyboardFixture /> : params.get('surface') === 'web-recovery' ? (
+          <WebRecoveryFixture throwOnAsk={params.get('ai') === 'throw'} />
+        ) : params.get('surface') === 'web-recovery-shell' ? (
+          <WebRecoveryFixture shell />
+        ) : (
           <ShijingNavigationProvider>
             <ShijingStoreProvider snapshot={initial} persistenceClient={persistence} aiConfigReady={false}>
               <ShijingShell />

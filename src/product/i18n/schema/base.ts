@@ -76,6 +76,7 @@ readonly common: {
   readonly delete: string;
   readonly edit: string;
   readonly save: string;
+  readonly savePaused: string;
   readonly saving: string;
   readonly optional: string;
   readonly automatic: string;
@@ -88,6 +89,7 @@ readonly shell: {
   readonly settingsMenu: string;
   readonly languageSwitch: string;
   readonly snapshotInvalid: (code: string) => string;
+  readonly retryLoad: string;
   readonly persistenceFailed: (detail: string) => string;
   readonly loadingMirror: string;
   readonly loadingSettings: string;

@@ -142,7 +142,7 @@ export interface RiJingTabProps {
 export function RiJingTab(props: RiJingTabProps) {
   const { rijingPageRequest, consumeRijingPageRequest } = useShijingNavigation();
   const copy = useProductCopy();
-  const { state, persistence_status, persistence_client } = useShijingStore();
+  const { state, persistence_status, persistence_client, runtime_ready } = useShijingStore();
   const generation = useRiJingGeneration();
 
   const activeTags = useMemo(
@@ -178,11 +178,11 @@ export function RiJingTab(props: RiJingTabProps) {
     [currentReading, failure, loading],
   );
 
-  const persistenceReady = persistenceReadyForAutoGeneration({
+  const persistenceReady = runtime_ready && persistenceReadyForAutoGeneration({
     persistence_status,
     has_persistence_client: persistence_client !== null,
   });
-  const manualPersistenceReady = persistenceReadyForManualGeneration({
+  const manualPersistenceReady = runtime_ready && persistenceReadyForManualGeneration({
     persistence_status,
     has_persistence_client: persistence_client !== null,
   });
@@ -201,7 +201,7 @@ export function RiJingTab(props: RiJingTabProps) {
   }, [rijingPageRequest, consumeRijingPageRequest, requestGeneration, persistenceReady, readiness.ok, activeTagIds.length, currentReading, plan.signature]);
 
   function handleGenerate() {
-    if (loading || !manualGenerationReady) return;
+    if (!runtime_ready || loading || !manualGenerationReady) return;
     void requestGeneration('manual');
   }
 

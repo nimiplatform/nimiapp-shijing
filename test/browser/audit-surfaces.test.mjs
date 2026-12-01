@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 async function withFixture(query, run) {
   const server = await createServer({
     root: fileURLToPath(new URL('../../', import.meta.url)),
+    cacheDir: '.nimi/local/audit-surfaces-vite-cache',
     server: { host: '127.0.0.1', port: 0 },
   });
   let browser;
@@ -185,4 +186,115 @@ test('English switches monthly, yearly, relationship and Ziwei UI copy without c
   await assertMainFits(page);
   assert.deepEqual(await page.evaluate(() => window.auditTest.peek().self_subject.natal_inputs), natal);
   assert.equal(await page.evaluate(() => window.auditTest.peek().settings.ui_language), 'en');
+}));
+
+test('the admitted consultation view retains its editable draft while the connection is replaced', () => withFixture('?surface=web-recovery', async page => {
+  const input = page.getByRole('textbox', { name: '你的问题', exact: true });
+  const send = page.locator('.shijing-ask__submit');
+  await input.fill(Array.from({ length: 20 }, (_, i) => `草稿第${i + 1}行`).join('\n'));
+  await page.waitForFunction(() => !document.querySelector('.shijing-ask__submit')?.disabled);
+  const before = await input.evaluate(el => {
+    el.scrollTop = el.scrollHeight;
+    return { text: el.value, scroll: el.scrollTop };
+  });
+  assert.ok(before.scroll > 0);
+  await page.getByRole('button', { name: 'Pause test connection' }).click();
+  await page.getByText('连接恢复后可以发送，草稿保留在此页。').waitFor();
+  assert.equal(await send.isDisabled(), true);
+  assert.equal(await input.inputValue(), before.text);
+  assert.equal(await input.evaluate(el => el.scrollTop), before.scroll);
+  await input.fill(before.text + '，补充一句');
+  await input.press('Enter');
+  assert.equal(await send.isDisabled(), true);
+  await page.getByRole('button', { name: 'Restore test connection' }).click();
+  await page.waitForFunction(() => !document.querySelector('.shijing-ask__submit')?.disabled);
+  assert.equal(await input.inputValue(), before.text + '，补充一句');
+}));
+
+test('Settings Back button and subnav stay clickable when disconnected while mutating actions are paused', () => withFixture('?surface=web-recovery-shell', async (page) => {
+  await page.getByRole('button', { name: '设置', exact: true }).click();
+  await page.getByRole('menuitem', { name: '设置', exact: true }).click();
+  const settingsDialog = page.getByRole('dialog', { name: '设置', exact: true });
+  await settingsDialog.waitFor();
+
+  await page.getByRole('button', { name: 'Pause test connection', exact: true }).click();
+  const backButton = settingsDialog.locator('.shijing-settings-page__back');
+  const profileSubnav = settingsDialog.getByRole('button', { name: '档案', exact: true });
+  assert.equal(await backButton.isEnabled(), true);
+  assert.equal(await profileSubnav.isEnabled(), true);
+
+  const extra = settingsDialog.locator('#resp-extra');
+  await extra.fill('断开时保留的回应偏好草稿');
+  assert.equal(await extra.inputValue(), '断开时保留的回应偏好草稿');
+  assert.equal(await settingsDialog.getByRole('button', { name: '保存回应偏好', exact: true }).isDisabled(), true);
+  assert.equal(await settingsDialog.getByRole('radio', { name: 'English', exact: true }).isDisabled(), true);
+  assert.equal(await settingsDialog.getByRole('button', { name: '清理本地持久化数据', exact: true }).isDisabled(), true);
+
+  await page.waitForTimeout(950);
+  assert.equal(await page.evaluate(() => window.auditRecovery.saves), 0);
+
+  await profileSubnav.click();
+  const profileDialog = page.getByRole('dialog', { name: '档案', exact: true });
+  await profileDialog.waitFor();
+  assert.equal(await page.evaluate(() => window.auditRecovery.saves), 0);
+
+  await profileDialog.locator('.shijing-settings-page__back').click();
+  await profileDialog.waitFor({ state: 'hidden' });
+  assert.equal(await page.locator('.shijing-topbar').isVisible(), true);
+}));
+
+test('non-shijing tabs stay browsable and inline draft inputs stay editable when disconnected', () => withFixture('?surface=web-recovery-shell', async (page) => {
+  await page.getByRole('button', { name: 'Pause test connection', exact: true }).click();
+
+  await page.getByRole('button', { name: '合镜', exact: true }).click();
+  await page.locator('.shijing-hejing__pending-cta').waitFor();
+  assert.equal(await page.locator('.shijing-hejing__pending-cta').isDisabled(), true);
+  await page.getByRole('button', { name: /相处记录/ }).click();
+  await page.locator('#hejing-track').waitFor();
+  await page.getByRole('button', { name: '解读', exact: true }).click();
+  await page.getByRole('button', { name: '记录一次经历', exact: true }).click();
+  const recordDialog = page.getByRole('dialog', { name: '记录一次经历', exact: true });
+  await recordDialog.waitFor();
+  const recordBody = recordDialog.locator('textarea');
+  await recordBody.fill('断开时的合镜经历草稿');
+  assert.equal(await recordBody.inputValue(), '断开时的合镜经历草稿');
+  assert.equal(await recordDialog.locator('.shijing-hejing-record__save').isDisabled(), true);
+  await recordDialog.getByRole('button', { name: '取消', exact: true }).click();
+  await recordDialog.waitFor({ state: 'hidden' });
+
+  await page.getByRole('button', { name: '月镜', exact: true }).click();
+  const calendar = page.getByRole('grid', { name: '30 日日历网格', exact: true });
+  await calendar.waitFor();
+  await calendar.getByRole('button', { name: /^2026-10-01/ }).click();
+  const dayDraft = page.locator('.shijing-yuejing__panel-entry');
+  await dayDraft.waitFor();
+  await dayDraft.fill('断开时的月镜计划草稿');
+  assert.equal(await dayDraft.inputValue(), '断开时的月镜计划草稿');
+  assert.equal(await page.locator('.shijing-yuejing__panel-save').isDisabled(), true);
+  await page.locator('.shijing-yuejing__panel-close').click();
+
+  await page.getByRole('button', { name: '日镜', exact: true }).click();
+  const rijingDraft = page.locator('.shijing-rijing__event-input-textarea');
+  await rijingDraft.waitFor();
+  await rijingDraft.fill('断开时的日镜记录草稿');
+  assert.equal(await rijingDraft.inputValue(), '断开时的日镜记录草稿');
+  assert.equal(await page.locator('.shijing-rijing__event-input-submit').isDisabled(), true);
+  assert.equal(await page.locator('.shijing-rijing__generate').isDisabled(), true);
+  assert.equal(await page.evaluate(() => window.auditRecovery.saves), 0);
+
+  await page.getByRole('button', { name: 'Restore test connection', exact: true }).click();
+  await page.waitForFunction(() => !document.querySelector('.shijing-rijing__event-input-submit')?.disabled);
+  assert.equal(await rijingDraft.inputValue(), '断开时的日镜记录草稿');
+}));
+
+test('consultation handleAsk recovers from an unexpected non-abort throw without leaving loading stuck', () => withFixture('?surface=web-recovery&ai=throw', async (page) => {
+  const input = page.getByRole('textbox', { name: '你的问题', exact: true });
+  const send = page.locator('.shijing-ask__submit');
+  await input.fill('测试非中止异常后的恢复');
+  await page.waitForFunction(() => !document.querySelector('.shijing-ask__submit')?.disabled);
+  await send.click();
+  await page.getByText('上一次发送结果尚未确认。重连后请先查看提问记录。').waitFor();
+  await input.fill('恢复后可以继续输入');
+  await page.waitForFunction(() => !document.querySelector('.shijing-ask__submit')?.disabled);
+  assert.equal(await send.isEnabled(), true);
 }));

@@ -71,6 +71,7 @@ export function RiJingGenerationProvider(props: {
   const [work, setWork] = useState<SessionWork | null>(null);
 
   useEffect(() => {
+    if (!store.runtime_ready) return;
     const publisher = props.activity
       ? createRiJingActivityPublisher({ activity: props.activity, copy: () => latest.current.copy })
       : null;
@@ -96,7 +97,7 @@ export function RiJingGenerationProvider(props: {
       publisher?.stop();
       setWork(null);
     };
-  }, [props.activity]);
+  }, [props.activity, store.runtime_ready]);
 
   const generation = work?.generation ?? null;
   const subscribe = useCallback(

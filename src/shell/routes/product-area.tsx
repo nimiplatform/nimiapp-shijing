@@ -23,20 +23,22 @@ import { openShijingRuntimeAiRecovery } from '../ai/shijing-ai-recovery.ts';
  * current-account-plus-Registered-App-Subject partition as installed Apps.
  */
 // @nimi-authority: rule.shijing.product.r002
-export function ProductArea({ scope, platform }: { scope: NimiAppScope; platform: ShijingPlatform }) {
+export function ProductArea({ scope, platform }: { scope: NimiAppScope | null; platform: ShijingPlatform }) {
   const openOwnerConfiguration = platform.kind === 'desktop' ? platform.openConfiguration : undefined;
   const { t } = useTranslation();
   const { open } = useShijingNavigation();
   const openModelSettings = useCallback(() => open({ id: 'settings', page: 'settings', focusTarget: 'ai_configuration' }), [open]);
   const [aiConfigReady, setAiConfigReady] = useState<boolean | null>(null);
-  const shijingPersistenceClient = useMemo(() => new ShijingRuntimeStoragePersistenceClient(scope), [scope]);
-  const activity = useMemo(() => ({ async put(input: Parameters<typeof scope.client.activity.put>[0]) {
+  const shijingPersistenceClient = useMemo(() => scope && new ShijingRuntimeStoragePersistenceClient(scope), [scope]);
+  const activity = useMemo(() => scope && ({ async put(input: Parameters<NimiAppScope['client']['activity']['put']>[0]) {
     scope.signal.throwIfAborted();
     const result = await scope.client.activity.put(input);
     scope.signal.throwIfAborted();
     return result;
   } }), [scope]);
   useEffect(() => {
+    setAiConfigReady(null);
+    if (!scope) return;
     let live = true;
     void scope.client.aiConfig.get().then(snapshot => { if (live && !scope.signal.aborted) setAiConfigReady(projectShijingAIConfig(snapshot).state === 'ready'); }).catch(() => { if (live && !scope.signal.aborted) setAiConfigReady(null); });
     return () => { live = false; };
@@ -46,11 +48,11 @@ export function ProductArea({ scope, platform }: { scope: NimiAppScope; platform
     [],
   );
   const runtimeAiClient = useMemo(
-    () => createShijingRuntimeAiClient(scope),
+    () => scope ? createShijingRuntimeAiClient(scope) : undefined,
     [scope],
   );
   const conversationChatBridge = useMemo(
-    () => createShijingConversationChatBridge(scope),
+    () => scope ? createShijingConversationChatBridge(scope) : undefined,
     [scope],
   );
   // The development-session status (session + App AIConfig) lives inside the
@@ -59,7 +61,7 @@ export function ProductArea({ scope, platform }: { scope: NimiAppScope; platform
     () => ({
       targetId: 'settings-local-development',
       navLabel: t('LocalDevelopment.aiConfig'),
-      content: <ShijingLocalDevelopmentStatus scope={scope} onReadinessChange={setAiConfigReady} openOwnerConfiguration={openOwnerConfiguration} />,
+      content: scope && <ShijingLocalDevelopmentStatus scope={scope} onReadinessChange={setAiConfigReady} openOwnerConfiguration={openOwnerConfiguration} />,
     }),
     [t, scope, openOwnerConfiguration],
   );
@@ -68,6 +70,8 @@ export function ProductArea({ scope, platform }: { scope: NimiAppScope; platform
       <ShellLayout>
         <ShijingStoreProvider
           snapshot={snapshot}
+          connectionPaused={scope === null}
+          connectionSignal={scope?.signal}
           persistenceClient={shijingPersistenceClient}
           runtimeAiClient={runtimeAiClient}
           conversationChatBridge={conversationChatBridge}

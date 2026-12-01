@@ -100,6 +100,7 @@ export function MingJingTab({
     persistence_status,
     persistence_client,
     ai_config_ready,
+    runtime_ready,
   } = useShijingStore();
   const copy = useProductCopy();
   const m = copy.mingjing;
@@ -139,27 +140,30 @@ export function MingJingTab({
   }, [reading, space.event_memories]);
 
   async function handleGenerate(): Promise<GenerateAndStoreOutcome | null> {
-    if (!projection || !projection.ok || loading) return null;
+    if (!runtime_ready || !projection || !projection.ok || loading) return null;
     setLoading(true);
     setFailure(null);
-    const outcome = await generateReadingForStorage({
-      id: newReadingId(),
-      created_at: nowIso(),
-      mirror_kind: 'mingjing',
-      mirror_scope: natalMirrorScopeForToday(),
-      related_person_refs: [],
-      concern_tag_refs: [],
-      cited_event_memory_refs: space.event_memories.map((e) => e.id),
-      space,
-      deps: { runtime_ai_client },
-    });
-    setLoading(false);
-    if (outcome.ok) {
-      void replace_snapshot(outcome.next_space);
-    } else {
-      setFailure(outcome.failure);
+    try {
+      const outcome = await generateReadingForStorage({
+        id: newReadingId(),
+        created_at: nowIso(),
+        mirror_kind: 'mingjing',
+        mirror_scope: natalMirrorScopeForToday(),
+        related_person_refs: [],
+        concern_tag_refs: [],
+        cited_event_memory_refs: space.event_memories.map((e) => e.id),
+        space,
+        deps: { runtime_ai_client },
+      });
+      if (outcome.ok) {
+        void replace_snapshot(outcome.next_space);
+      } else {
+        setFailure(outcome.failure);
+      }
+      return outcome;
+    } finally {
+      setLoading(false);
     }
-    return outcome;
   }
 
   // AI-ready edge refresh: when the user finishes AI setup and returns, the
@@ -177,7 +181,7 @@ export function MingJingTab({
       current: ai_config_ready,
       loading,
       projectionReady: projection?.ok === true,
-      persistenceReady: persistenceReadyForAutoGeneration({
+      persistenceReady: runtime_ready && persistenceReadyForAutoGeneration({
         persistence_status,
         has_persistence_client: persistence_client !== null,
       }),
@@ -197,6 +201,7 @@ export function MingJingTab({
     projection,
     persistence_status,
     persistence_client,
+    runtime_ready,
     reading,
     stale,
     failure,
@@ -204,6 +209,7 @@ export function MingJingTab({
   ]);
 
   function handleSpaceChange(next: ShiJingSpace) {
+    if (!runtime_ready) return;
     void replace_snapshot(next);
   }
 

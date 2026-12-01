@@ -25,7 +25,7 @@ export interface ConcernFocusBarProps {
 }
 
 export function ConcernFocusBar({ onManage }: ConcernFocusBarProps) {
-  const { state, replace_snapshot } = useShijingStore();
+  const { state, replace_snapshot, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const tags = state.snapshot.concern_tags;
   const activeCount = useMemo(
@@ -35,6 +35,7 @@ export function ConcernFocusBar({ onManage }: ConcernFocusBarProps) {
   const atLimit = activeCount >= CONCERN_TAG_ACTIVE_LIMIT;
 
   function toggle(id: string, current: 'active' | 'archived') {
+    if (!runtime_ready) return;
     const next = current === 'active' ? 'archived' : 'active';
     // Respect the active cap when re-activating; archiving is always allowed.
     if (next === 'active' && atLimit) return;
@@ -76,7 +77,7 @@ export function ConcernFocusBar({ onManage }: ConcernFocusBarProps) {
                     className="shijing-concern-bar__pill"
                     data-status={tag.status}
                     aria-pressed={active}
-                    disabled={!active && atLimit}
+                    disabled={!runtime_ready || (!active && atLimit)}
                     onClick={() => toggle(tag.id, tag.status)}
                   >
                     {tag.label}

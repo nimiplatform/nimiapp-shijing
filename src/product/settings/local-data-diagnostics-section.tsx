@@ -10,7 +10,7 @@ import { SettingsRow } from './settings-row.tsx';
 export function LocalDataDiagnosticsSection({ surfaces }: {
   readonly surfaces: readonly ('privacy_local_data' | 'diagnostics')[];
 }) {
-  const { state, persistence_status, persistence_client } = useShijingStore();
+  const { state, persistence_status, persistence_client, runtime_ready } = useShijingStore();
   const copy = useProductCopy();
   const persistenceErrorKind =
     persistence_status.kind === 'error' ? persistence_status.error.kind : null;
@@ -19,6 +19,7 @@ export function LocalDataDiagnosticsSection({ surfaces }: {
   const showDiagnostics = surfaces.includes('diagnostics');
 
   async function handleClearLocal() {
+    if (!runtime_ready) return;
     if (!persistence_client) {
       nimiToast.danger(copy.privacy.clearNoAdapter);
       return;
@@ -113,7 +114,7 @@ export function LocalDataDiagnosticsSection({ surfaces }: {
       ) : null}
 
       {showPersistence ? <div className="sjp-row__actions">
-        <button type="button" className="sjp-btn sjp-btn--danger" onClick={handleClearLocal}>
+        <button type="button" className="sjp-btn sjp-btn--danger" disabled={!runtime_ready} onClick={handleClearLocal}>
           <svg
             className="sjp-icon"
             viewBox="0 0 24 24"
