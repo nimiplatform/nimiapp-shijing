@@ -5,7 +5,7 @@ import type {
   YueJingWordingPatch,
 } from './types.ts';
 import { RUNTIME_AI_WORDING_PATCH_KIND } from './types.ts';
-import { optionalRecordArray, optionalStringArray, optionalText, requireText } from './validation-helpers.ts';
+import { assertOnlyAllowedKeys, optionalRecordArray, optionalStringArray, optionalText, requireText } from './validation-helpers.ts';
 
 export function validateRijingPatch(record: Record<string, unknown>): RiJingWordingPatch {
   const projections = optionalRecordArray(record, 'concern_projections')?.map((item) => ({
@@ -62,10 +62,11 @@ export function validateNianjingPatch(record: Record<string, unknown>): NianJing
 }
 
 export function validateShijingPatch(record: Record<string, unknown>): ShiJingWordingPatch {
+  assertOnlyAllowedKeys(record, ['patch_kind', 'mirror_kind', 'summary', 'answer'], 'shijing_patch_field_unknown');
   return {
     patch_kind: RUNTIME_AI_WORDING_PATCH_KIND,
     mirror_kind: 'shijing',
     ...(optionalText(record, 'summary') ? { summary: optionalText(record, 'summary')! } : {}),
-    ...(optionalText(record, 'answer') ? { answer: optionalText(record, 'answer')! } : {}),
+    answer: requireText(record, 'answer'),
   };
 }

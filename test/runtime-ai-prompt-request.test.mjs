@@ -6,6 +6,7 @@ import test from 'node:test';
 import {
   buildRuntimeAiPromptRequest,
 } from '../src/product/astrology/runtime-ai-prompt.ts';
+import { applyRuntimeAiWordingText } from '../src/product/astrology/runtime-ai-wording-text.ts';
 import {
   dailyMirrorScope,
   consultationMirrorScope,
@@ -205,6 +206,15 @@ test('buildRuntimeAiPromptRequest gives ShiJing consultation a structured mobile
   assert.ok(request.user_prompt.includes('最近正在考虑是否换团队'));
   assert.ok(request.user_prompt.includes('cited_plan_item_summaries:'));
   assert.ok(request.user_prompt.includes('6 月 20 日前先向主管确认转岗后的薪酬范围'));
+  assert.equal(request.user_prompt.includes(request.schema_name), false);
+  assert.equal(request.user_prompt.includes(request.deterministic_output.answer), false);
+  const prefix = request.user_prompt.split('\n').at(-1);
+  const answer = '标题：换团队前\n结论：先确认“薪酬范围”，再决定是否转岗。';
+  const modelText = prefix + JSON.stringify(answer).slice(1) + '}';
+  const parsed = applyRuntimeAiWordingText('shijing', request, modelText);
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.output.answer, answer);
+  assert.deepEqual(parsed.output.cited_reading_ids, ['r_source_01']);
 });
 
 test('buildRuntimeAiPromptRequest keeps same-chart concern wording distinct without persisting raw text', () => {

@@ -16,7 +16,7 @@ const ANSWER_REQUIREMENTS = [
 ].join('\n');
 
 const ANSWER_STRUCTURE = [
-  '请严格按照下面的前端卡片结构输出：',
+  '请按以下顺序编排回答正文：',
   '',
   '标题：',
   '结论：',
@@ -29,29 +29,15 @@ const ANSWER_STRUCTURE = [
   '- 建议做什么：',
   '- 避免做什么：',
   '',
-  '2.',
-  '- 标题：',
-  '- 风险等级：低 / 中 / 高',
-  '- 为什么需要注意：',
-  '- 建议做什么：',
-  '- 避免做什么：',
-  '',
-  '3.',
-  '- 标题：',
-  '- 风险等级：低 / 中 / 高',
-  '- 为什么需要注意：',
-  '- 建议做什么：',
-  '- 避免做什么：',
-  '',
   '总结：',
   '',
-  '如果用户问题只需要 1 个或 2 个重点，省略多余卡片，不要输出空卡片。',
+  '只在确有第二、第三个重点时重复卡片段落，并依次编号。',
 ].join('\n');
 
 export function buildShiJingAnswerBrief(mode: ShiJingAnswerBriefMode): string {
   const outputBoundary =
     mode === 'json_answer_field'
-      ? 'Runtime 输出仍然必须是 JSON wording patch；请把下列结构完整写入 answer 字段，不要把这些标题作为 JSON 顶层字段。'
+      ? '以下要求只定义 answer 字符串内的正文。标题、结论等是正文中的文字标签。'
       : '请直接输出下列结构化正文，不要额外包裹 JSON、Markdown 代码块或内部字段名。';
   return [
     'ShiJing 问镜回答 writing requirements:',

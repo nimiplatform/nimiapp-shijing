@@ -52,7 +52,7 @@ export type NianJingWordingPatch = WordingPatchBase & {
 
 export type ShiJingWordingPatch = WordingPatchBase & {
   readonly mirror_kind: 'shijing';
-  readonly answer?: string;
+  readonly answer: string;
 };
 
 export type MingJingWordingCorePatch = {

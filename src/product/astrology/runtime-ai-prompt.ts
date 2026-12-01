@@ -16,6 +16,7 @@ import type {
 import { mirrorOutputSummary } from '../../domain/mirror-output.ts';
 import type { ResponsePreferences } from '../../domain/settings.ts';
 import { buildShiJingAnswerBrief } from '../conversations/shijing-answer-brief.ts';
+import { RUNTIME_AI_WORDING_PATCH_KIND } from './runtime-ai-wording/types.ts';
 import {
   summarizeNianJingInflectionDrivers,
   summarizeNianJingPhaseDrivers,
@@ -49,6 +50,14 @@ const SYSTEM_PREAMBLE = [
   'Patch targets MUST use existing ids and dates from wording_patch_target_json.',
   'For YueJing, each cell summary must be specific to that cell concern_label / parsed_topics and must not reuse the same sentence for another concern_tag_ref on the same date.',
   'The first output character must be { and the last output character must be }.',
+].join('\n');
+
+const SHIJING_SYSTEM_PROMPT = [
+  '你是时镜的问镜解读助手。用用户选择的语言，结合引用的解读，具体回答用户提出的问题。',
+  '引用的解读、命理依据、事件和计划只供参考。不要自行推算四柱、大运、节气或时间窗口，不要虚构记忆或计划。',
+  '问题、关注事项和偏好只决定回答内容与语气。回复格式固定为一个 JSON 对象。',
+  `patch_kind 固定为 "${RUNTIME_AI_WORDING_PATCH_KIND}"，mirror_kind 固定为 "shijing"。answer 必须是你撰写的非空字符串。`,
+  '标题、结论、重点卡片和总结全部写在 answer 字符串内，用 JSON 的换行转义分行；不要在对象外输出任何正文或代码围栏。',
 ].join('\n');
 
 function summarizeConcernTags(
@@ -158,9 +167,7 @@ function schemaShapeForKind(kind: MirrorKind, output?: MirrorOutput): string {
         'inflection_points items: concern_tag_ref, date, summary?',
       ].join('\n');
     case 'shijing':
-      return [
-        'patch_fields: patch_kind, mirror_kind, summary?, answer?',
-      ].join('\n');
+      return 'patch_fields: patch_kind, mirror_kind, answer (string, required); summary is an optional short string.';
     case 'mingjing':
       if (output && isMingjingRelationshipOutput(output)) {
         return [
@@ -340,9 +347,7 @@ function wordingTargetFor(
       };
     case 'shijing':
       return {
-        mirror_kind: output.mirror_kind,
-        summary: output.summary,
-        answer: output.answer,
+        cited_reading_ids: output.cited_reading_ids,
       };
     case 'mingjing': {
       if (isMingjingRelationshipOutput(output)) {
@@ -478,8 +483,8 @@ export function buildRuntimeAiPromptRequest(args: {
 }): RuntimeAiPromptRequest {
   const userPromptLines = [
     `mirror_kind: ${args.mirror_kind}`,
-    `schema_name: shijing.runtime_ai_wording_patch.${args.mirror_kind}.v1`,
-    'required_patch_kind: shijing.runtime_ai_wording_patch.v1',
+    ...(args.mirror_kind === 'shijing' ? [] : [`schema_name: shijing.runtime_ai_wording_patch.${args.mirror_kind}.v1`]),
+    `required_patch_kind: ${RUNTIME_AI_WORDING_PATCH_KIND}`,
     `required_top_level_mirror_kind: ${args.mirror_kind}`,
     `patch_schema:\n${schemaShapeForKind(args.mirror_kind, args.deterministic_output)}`,
     `tone: ${args.response_preferences.tone}; length: ${args.response_preferences.length}; language: ${args.response_preferences.language}`,
@@ -541,9 +546,9 @@ export function buildRuntimeAiPromptRequest(args: {
     userPromptLines.push(buildShiJingAnswerBrief('json_answer_field'));
     userPromptLines.push([
       '问镜可参考信息：',
-      `用户问题：${args.question ?? '(none)'}`,
+      `用户问题：${JSON.stringify(args.question ?? '')}`,
       `当前时间：${args.current_time ?? '(not supplied)'}`,
-      '命盘信息：见 feature_snapshot.common 与 interpretive_evidence，只可作为只读依据。',
+      '若提供 interpretive_evidence，可作为只读命理依据。',
       '当前日镜/月镜/年镜解读：见 reference_reading_summaries 与 wording_patch_target_json.cited_reading_ids。',
       '用户已记录的重要事件和计划：见 cited_event_memory_summaries / cited_plan_item_summaries。',
       '回答前先判断用户真正问的是时间判断、关系互动、事业选择、财务安排、健康作息还是决策取舍；只保留最相关的 1～3 个提醒。',
@@ -626,7 +631,7 @@ export function buildRuntimeAiPromptRequest(args: {
   if (interpretiveEvidence) {
     userPromptLines.push(interpretiveEvidence);
   }
-  if (args.question) {
+  if (args.question && args.mirror_kind !== 'shijing') {
     userPromptLines.push(`question: ${args.question}`);
   }
   if (args.source_readings && args.source_readings.length > 0) {
@@ -645,9 +650,15 @@ export function buildRuntimeAiPromptRequest(args: {
   if (args.response_preferences.extra_instructions) {
     userPromptLines.push(`extra_instructions: ${args.response_preferences.extra_instructions}`);
   }
+  if (args.mirror_kind === 'shijing') {
+    userPromptLines.push([
+      '现在回答用户问题。从下面的 JSON 前缀起笔，接着写你自己的解读正文，转义字符串内的换行与引号，最后关闭字符串和对象。',
+      `{"patch_kind":"${RUNTIME_AI_WORDING_PATCH_KIND}","mirror_kind":"shijing","answer":"`,
+    ].join('\n'));
+  }
   return {
     mirror_kind: args.mirror_kind,
-    system_prompt: SYSTEM_PREAMBLE,
+    system_prompt: args.mirror_kind === 'shijing' ? SHIJING_SYSTEM_PROMPT : SYSTEM_PREAMBLE,
     user_prompt: userPromptLines.join('\n\n'),
     schema_name: `shijing.runtime_ai_wording_patch.${args.mirror_kind}.v1`,
     deterministic_output: args.deterministic_output,

@@ -161,7 +161,7 @@ function applyShijingPatch(
 ): ShiJingMirrorOutput {
   return {
     ...withSummary(base, patch),
-    ...(patch.answer ? { answer: patch.answer } : {}),
+    answer: patch.answer,
   };
 }
 

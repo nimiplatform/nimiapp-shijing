@@ -11,11 +11,27 @@ import {
   validMingjingRelationshipOutput,
   validMingjingRelationshipOutputUnavailableRecent,
   validRijingOutput,
+  validShijingOutput,
   validYuejingOutput,
 } from './_fixtures.mjs';
 import { MockRuntimeAiClient } from './_mock-runtime-ai-client.mjs';
 
 const TZ = 'Asia/Shanghai';
+
+test('a first consultation requires a model-written answer inside the exact wording patch', () => {
+  const request = { deterministic_output: validShijingOutput() };
+  const envelope = { patch_kind: 'shijing.runtime_ai_wording_patch.v1', mirror_kind: 'shijing' };
+  for (const [response, detail] of [
+    [{ ...envelope, patch_kind: 'shijing.runtime_ai_wording_patch.shijing.v1', answer: '正文' }, 'patch_kind_invalid'],
+    [{ ...envelope, summary: '只有摘要' }, 'answer_empty'],
+    [{ ...envelope, answer: ' ' }, 'answer_empty'],
+    [{ ...envelope, answer: { title: '标题' } }, 'answer_empty'],
+    [{ ...envelope, answer: '正文', cards: [] }, 'shijing_patch_field_unknown:cards'],
+  ]) {
+    const result = applyRuntimeAiWordingText('shijing', request, JSON.stringify(response));
+    assert.deepEqual(result, { ok: false, failure: { kind: 'parse_failure', failure: { kind: 'validation_failed', detail } } });
+  }
+});
 
 function clientReturningText(text) {
   return {
