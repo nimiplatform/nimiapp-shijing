@@ -9,10 +9,6 @@ artifacts/
 .DS_Store
 *.log
 
-# Tauri
-src-tauri/target/
-src-tauri/gen/schemas/
-
 # Vite
 .vite/
 .turbo/
