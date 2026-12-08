@@ -1,39 +1,38 @@
-# 时镜 (ShiJing) 使用指南
+# ShiJing User Guide
 
-时镜将古典四柱八字、二十四节气与大运起伏的确定性算法，与现代大语言模型的语义洞察相结合，帮助你在流转的时间中观照心性、把握节律与理解关系。
-
----
-
-## 核心功能与使用指南
-
-### 1. 录入生辰与排盘
-- 填写准确的出生年月日与时间。如果不清楚具体出生时辰，可勾选**「时辰不详」**。
-- 可保存不完整资料；首次进入完整命镜仍需要出生时间和当前方法要求的性别信息，以及至少一项关注。页面会说明缺少的条件，不会凭空补造时辰。
-
-### 2. 探索六大透镜
-- **日镜**：每日晨昏记录心情与要事，查看当天的干支气象与传统历法提示。
-- **月镜**：纵览未来 30 天的五行运势波澜，做好重要决策的时间规划。
-- **年镜**：观照岁运交接与长远的人生周期转折点。
-- **命镜**：阅读专属于你的本命解读，理解自己的性格优势与成长挑战。
-- **合镜**：选择一位家人、伴侣或伙伴，先看关系概览与一件可尝试的事，再按情境展开相处模式及推演依据。记录真实经历后可在「相处记录」回看；也可带着当前解读进入问镜，自行填写并发送问题。解读是待核对的观察假设，不给关系打分。
-- **问镜**：就生活中的具体困惑与 AI 展开多轮深度对话，结合排盘依据梳理思路，同时留意推演回答中提示的不确定性。
-
-### 3. 页面导航与问镜侧栏
-- 支持使用后退与前进功能，回到已访问的位置。
-- 六大透镜中仅**问镜**设有可收起的提问侧栏；收起侧栏不会删除对话。
-- 后退、前进或收起侧栏本身不会重新发起 AI 解读。
+ShiJing pairs deterministic classical Four Pillars (Bazi), 24 Solar Terms, and major-cycle calculations with AI-assisted semantic reflection, helping you observe personal rhythms, clarify decisions, and understand relationships over time.
 
 ---
 
-## 隐私与数据安全
+## Core Features & Getting Started
 
-- **PC 上的存档**：生辰信息、排盘结果与私密咨询记录通过 Nimi App 私有存储保存在提供服务的 PC 上。生成 AI 解读时，所选模型会收到本次所需的排盘与提问内容。Local 使用 PC 上的模型，Cloud 把这些内容发送给所选服务商。选择 External 时，配置的外部执行器会处理这些内容，数据去向取决于该执行器。
-- **Nimi 账号接入**：桌面版跟随 Home 的账号；已接纳的网页版和 Android 测试版通过 Nimi 官方页面登录，首次来源接入需在 PC Home 确认。PC 必须保持 Home 和 Runtime 运行并能直连；关闭网页或手机应用不会停止主 Runtime。网页版可从 [Nimi 应用介绍页](https://nimi.ai/apps/shijing) 或 [时镜正式站](https://shijing.nimi.xyz/) 打开。Android 目前提供本地测试入口。
-- **保存与重连**：网页版刷新时，会用仍然有效的登录恢复连接，并读取电脑上的存档。正在写问镜时短暂断网，可以留在当前页面继续编辑，连接恢复后再发送。刷新、主动断开、换号或超出恢复时限会关闭当前草稿。发送途中掉线，请先查看提问记录，再决定是否重发。请一次只在一个客户端编辑同一份存档，多个页面的修改不会自动合并。
-- **透明可撤回**：所有本地保存的记录与对话均支持随时永久删除。
+### 1. Birth Profile & Chart Calculation
+- Enter your birth date, time, and location. If your exact birth hour is unknown, check **Unknown birth time**.
+- Incomplete profiles can be saved at any time. Opening a complete Natal Mirror reading requires birth time, the gender setting required by the active calculation method, and at least one active focus topic. The app explains any missing inputs and never fabricates a birth hour.
+
+### 2. Explore the Six Mirrors
+- **Daily Mirror (RiJing)**: Log daily reflections and key plans alongside the day's stem-branch climate and traditional calendar cues.
+- **Monthly Mirror (YueJing)**: View the next 30 days of five-element shifts to pace important decisions and windows of effort.
+- **Yearly Mirror (NianJing)**: Observe annual transitions and multi-year turning points across your chosen focus areas.
+- **Natal Mirror (MingJing)**: Read your personal natal chart interpretation covering natural strengths, tendencies, and recurring patterns.
+- **Relationship Mirror (HeJing)**: Choose one person to see an overview and one action to try. Expand an interaction pattern to see its basis, save an experience under Records, or bring the current reading into Consultation Mirror to write your own question.
+- **Inquiry Mirror (WenJing)**: Hold multi-turn AI conversations about real-life questions grounded in your chart context, with explicit notes on uncertainty.
+
+### 3. Navigation & Inquiry Sidebar
+- Use Back and Forward navigation to return to previously visited views without triggering duplicate AI readings.
+- Among the six mirrors, only **Inquiry Mirror** includes a collapsible sidebar; collapsing it preserves your conversation history.
 
 ---
 
-## 免责声明
+## Privacy & Data Handling
 
-时镜提供传统文化视角下的节律观察与心性启发，不构成任何医疗诊断、心理治疗、法律断言或投资保本建议。
+- **Stored on Your PC**: Birth details, calculated charts, and private consultation logs are stored in Nimi App private storage on your host PC. Each AI interpretation uses the chart and question context needed for that turn. Local uses the model on your host PC. Cloud sends that context to your chosen provider. External passes it to the configured executor, whose configuration determines where the data goes.
+- **Nimi Account Access**: The desktop app follows your Nimi Home session. Admitted Web and Android preview entries sign in through the official Nimi account page and require first-time source confirmation in Nimi Home on your primary PC. Keep Nimi Home and Runtime online and reachable when using Web or mobile; closing a browser tab does not stop Runtime. The Web edition can be opened from the [Nimi App Storefront](https://nimi.ai/apps/shijing) or [shijing.nimi.xyz](https://shijing.nimi.xyz/).
+- **Saving & Reconnecting**: On the Web, refreshing with a valid session reconnects and reads the archive from your PC. During a brief connection loss, keep the page open to edit your question and send it after reconnection. Refreshing, disconnecting manually, switching accounts or exceeding the recovery window ends the current draft. If the connection dropped during a send, check your question history before submitting again. Edit a given archive from one client at a time, as concurrent edits across surfaces are not automatically merged.
+- **Full Deletion Control**: Every locally saved profile, log, and conversation can be permanently deleted at any time.
+
+---
+
+## Disclaimer
+
+ShiJing offers rhythm observation and self-reflection inspired by traditional Chinese temporal systems. It does not constitute medical diagnosis, psychotherapy, legal advice, or guaranteed financial guidance.
