@@ -655,6 +655,11 @@ export function buildRuntimeAiPromptRequest(args: {
       '现在回答用户问题。从下面的 JSON 前缀起笔，接着写你自己的解读正文，转义字符串内的换行与引号，最后关闭字符串和对象。',
       `{"patch_kind":"${RUNTIME_AI_WORDING_PATCH_KIND}","mirror_kind":"shijing","answer":"`,
     ].join('\n'));
+  } else if (args.mirror_kind === 'rijing') {
+    userPromptLines.push([
+      '请输出完整的日镜 JSON 对象。照写开头的两个固定字段，从 summary 开始写你的解读，并按上面的结构补全今日总览与各关注项。',
+      `{"patch_kind":"${RUNTIME_AI_WORDING_PATCH_KIND}","mirror_kind":"rijing","summary":"`,
+    ].join('\n'));
   }
   return {
     mirror_kind: args.mirror_kind,
