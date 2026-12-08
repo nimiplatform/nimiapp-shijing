@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { NimiAppScope } from '@nimiplatform/kit/core/app-session';
+import { getNimiShell, type NimiAppScope } from '@nimiplatform/app-shell';
 import { projectShijingAIConfig } from '../ai/shijing-ai-config.ts';
 import { useTranslation } from 'react-i18next';
 import { buildEmptyShiJingSpace } from '../../product/dev/initial-space.ts';
 import { ShijingShell } from '../../product/shell/shijing-shell.tsx';
 import { ShijingStoreProvider } from '../../product/state/shijing-store.tsx';
 import { ShellLayout } from '../app-shell/shell-layout.js';
+import { useShijingShell } from '../app-shell/nimi-shell-context.tsx';
 import {
   createShijingConversationChatBridge,
   createShijingRuntimeAiClient,
+  SHIJING_MAIN_AI_SLOT_ID,
 } from '../ai/shijing-runtime-ai.ts';
 import { ShijingLocalDevelopmentStatus } from '../local-development/shijing-local-development-status.tsx';
 import { ShijingRuntimeStoragePersistenceClient } from '../persistence/shijing-runtime-storage.ts';
 import type { ShijingPlatform } from '../mount-shijing.js';
 import { useShijingNavigation } from '../../product/navigation/app-navigation.tsx';
 import { openShijingRuntimeAiRecovery } from '../ai/shijing-ai-recovery.ts';
-
 
 /**
  * This route is reachable only after the protected local-app carrier reports
@@ -26,23 +27,41 @@ import { openShijingRuntimeAiRecovery } from '../ai/shijing-ai-recovery.ts';
 export function ProductArea({ scope, platform }: { scope: NimiAppScope | null; platform: ShijingPlatform }) {
   const openOwnerConfiguration = platform.kind === 'desktop' ? platform.openConfiguration : undefined;
   const { t } = useTranslation();
+  const { slotVersion } = useShijingShell();
   const { open } = useShijingNavigation();
-  const openModelSettings = useCallback(() => open({ id: 'settings', page: 'settings', focusTarget: 'ai_configuration' }), [open]);
+  const openModelSettings = useCallback(() => {
+    const shell = getNimiShell();
+    if (shell?.ready) {
+      shell.openModelDrawer('main');
+      return;
+    }
+    open({ id: 'settings', page: 'settings', focusTarget: 'ai_configuration' });
+  }, [open]);
   const [aiConfigReady, setAiConfigReady] = useState<boolean | null>(null);
   const shijingPersistenceClient = useMemo(() => scope && new ShijingRuntimeStoragePersistenceClient(scope), [scope]);
-  const activity = useMemo(() => scope && ({ async put(input: Parameters<NimiAppScope['client']['activity']['put']>[0]) {
-    scope.signal.throwIfAborted();
-    const result = await scope.client.activity.put(input);
-    scope.signal.throwIfAborted();
-    return result;
-  } }), [scope]);
+  const activity = useMemo(() => scope && ({
+    async put(input: Parameters<NimiAppScope['client']['activity']['put']>[0]) {
+      scope.signal.throwIfAborted();
+      const result = await scope.client.activity.put(input);
+      scope.signal.throwIfAborted();
+      return result;
+    },
+  }), [scope]);
+
   useEffect(() => {
     setAiConfigReady(null);
     if (!scope) return;
     let live = true;
-    void scope.client.aiConfig.get().then(snapshot => { if (live && !scope.signal.aborted) setAiConfigReady(projectShijingAIConfig(snapshot).state === 'ready'); }).catch(() => { if (live && !scope.signal.aborted) setAiConfigReady(null); });
+    void scope.client.aiConfig.get({ slotId: SHIJING_MAIN_AI_SLOT_ID })
+      .then((snapshot) => {
+        if (live && !scope.signal.aborted) setAiConfigReady(projectShijingAIConfig(snapshot).state === 'ready');
+      })
+      .catch(() => {
+        if (live && !scope.signal.aborted) setAiConfigReady(null);
+      });
     return () => { live = false; };
-  }, [scope]);
+  }, [scope, slotVersion]);
+
   const snapshot = useMemo(
     () => buildEmptyShiJingSpace('local-development-space'),
     [],
@@ -61,7 +80,13 @@ export function ProductArea({ scope, platform }: { scope: NimiAppScope | null; p
     () => ({
       targetId: 'settings-local-development',
       navLabel: t('LocalDevelopment.aiConfig'),
-      content: scope && <ShijingLocalDevelopmentStatus scope={scope} onReadinessChange={setAiConfigReady} openOwnerConfiguration={openOwnerConfiguration} />,
+      content: scope && (
+        <ShijingLocalDevelopmentStatus
+          scope={scope}
+          onReadinessChange={setAiConfigReady}
+          openOwnerConfiguration={openOwnerConfiguration}
+        />
+      ),
     }),
     [t, scope, openOwnerConfiguration],
   );

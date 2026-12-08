@@ -15,8 +15,6 @@ export default defineConfig([
     'artifacts/**',
     '.codex-artifacts/**',
     '.nimi/local/**',
-    'src-tauri/target/**',
-    'src-tauri/gen/**',
     'node_modules/**',
     '*.config.ts',
     '*.config.mjs',

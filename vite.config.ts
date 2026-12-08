@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { nimiAppVitePlugin } from '@nimiplatform/app-tools/vite';
 import { fileURLToPath } from 'node:url';
 
 const appReact = fileURLToPath(new URL('./node_modules/react/index.js', import.meta.url));
@@ -57,7 +58,7 @@ function chunkForModule(id: string): string | undefined {
 
 export default defineConfig({
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [nimiAppVitePlugin(), react(), tailwindcss()],
   optimizeDeps: { entries: ['index.html'] },
   server: {
     watch: {

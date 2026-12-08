@@ -123,6 +123,8 @@
     },
     "technicalDetails": "Technical details",
     "retry": "Retry",
+    "signIn": "Sign in with Nimi",
+    "connect": "Connect Runtime",
     "sessionChanged": {
       "badge": "Session changed",
       "title": "Your Nimi session changed",

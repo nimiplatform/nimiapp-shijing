@@ -36,7 +36,7 @@ function DevApp() {
 createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
     <ShijingNavigationProvider><I18nextProvider i18n={i18n}>
-      <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
+      <NimiThemeProvider defaultScheme="light">
         <TooltipProvider>
           <DevApp />
         </TooltipProvider>

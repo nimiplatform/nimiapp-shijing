@@ -1,4 +1,4 @@
-import type { NimiAppScope } from '@nimiplatform/kit/core/app-session';
+import type { NimiAppScope } from '@nimiplatform/app-shell';
 import { validateShiJingSpace } from '../../contracts/shijing-space-validator.ts';
 import type { ShiJingSpace } from '../../domain/shijing-space.ts';
 import type {

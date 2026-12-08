@@ -1,4 +1,4 @@
-.shijing-web-account { display: flex; flex: none; justify-content: flex-end; padding: 8px 16px; border-bottom: 1px solid var(--nimi-border-default); }
+.shijing-web-account { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--nimi-border-default); }
 .shijing-web-account:empty { display: none; }
 @media (max-width: 640px) { .shijing-web-account > div { flex-wrap: wrap; justify-content: flex-end; } }
 @media (max-width: 640px) {

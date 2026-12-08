@@ -123,6 +123,8 @@
     },
     "technicalDetails": "技术详情",
     "retry": "重试",
+    "signIn": "使用 Nimi 登录",
+    "connect": "连接 Runtime",
     "sessionChanged": {
       "badge": "会话已变更",
       "title": "与 Nimi 的会话已变更",

@@ -67,7 +67,7 @@ dates.forEach((date) => {
 });
 
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
+  <NimiThemeProvider defaultScheme="light">
     <TooltipProvider>
       <div className="shijing-shell" data-active-tab="yuejing">
         <div className="shijing-shell__main">
