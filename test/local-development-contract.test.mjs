@@ -6,16 +6,22 @@ function read(relativePath) {
   return readFileSync(new URL(`../${relativePath}`, import.meta.url), 'utf8');
 }
 
-test('manifest declares App Access with the minimal domain set on the shared managed desktop carrier', () => {
+test('manifest declares v2 App Access, carriers, and ai_slots on the shared managed desktop carrier', () => {
   const manifest = read('nimi.app.yaml');
-  const buildProfile = read('.nimi/config/build-profile.yaml');
-  const appIdentity = read('.nimi/config/app-identity.yaml');
-  const submission = read('.nimi/admission/submission.yaml');
   const packageJson = JSON.parse(read('package.json'));
 
+  assert.match(manifest, /^schema_version: 2$/m);
   assert.match(manifest, /^app_id: nimi\.shijing$/m);
   assert.match(manifest, /^profile: standalone$/m);
   assert.match(manifest, /^manifest_role: submitted-input$/m);
+  assert.match(manifest, /^carriers:$/m);
+  assert.match(manifest, /^\s{2}- managed-web$/m);
+  assert.match(manifest, /^\s{2}- web$/m);
+  assert.match(manifest, /^\s{2}- mobile$/m);
+  assert.match(manifest, /^locales:$/m);
+  assert.match(manifest, /^\s{2}en:$/m);
+  assert.match(manifest, /^\s{2}zh:$/m);
+  assert.match(manifest, /^surface_tone: auto$/m);
   assert.match(manifest, /^desktop:$/m);
   assert.match(manifest, /^\s{2}window:$/m);
   assert.match(manifest, /^\s{4}width: 1320$/m);
@@ -25,25 +31,35 @@ test('manifest declares App Access with the minimal domain set on the shared man
   assert.match(manifest, /^\s{4}title_bar_style: hidden$/m);
   assert.match(manifest, /^app_access:$/m);
   assert.match(manifest, /^\s{2}- runtime\.consume$/m);
+  assert.match(manifest, /^\s{2}- app\.activity$/m);
   assert.doesNotMatch(manifest, /agent\.local|agent\.configure/);
+  assert.match(manifest, /^ai_slots:$/m);
+  assert.match(manifest, /^\s{2}- slot_id: main$/m);
+  assert.match(manifest, /^\s{4}capability_contract: text\.generate$/m);
+  assert.match(manifest, /^storage_policy:$/m);
+  assert.match(manifest, /^\s{2}kind: nimi-mediated-default$/m);
   assert.match(manifest, /^local_development:$/m);
   assert.match(manifest, /^\s{2}electron:$/m);
   assert.match(manifest, /^\s{4}renderer_origin: http:\/\/127\.0\.0\.1:1430$/m);
   assert.doesNotMatch(
     manifest,
-    /schema_version|permissions:|execution_profile_ref|workspace-app|agents\.interact/,
+    /^(?:version|display_name|capability_contract_refs|required_standardized_feature_refs):|permissions:|execution_profile_ref|workspace-app|agents\.interact/m,
   );
-  assert.match(buildProfile, /^build_profile_ref: managed-web-pnpm-vite$/m);
-  assert.match(buildProfile, /^\s{2}desktop-universal:$/m);
-  assert.match(buildProfile, /^\s{4}payload_path: dist\/renderer$/m);
-  assert.match(buildProfile, /^\s{4}runtime_entry: payload\/index\.html$/m);
-  assert.match(appIdentity, /^app_id: nimi\.shijing$/m);
-  assert.match(appIdentity, /^native_bundle_identifier: ai\.nimi\.apps\.nimi\.shijing$/m);
-  assert.match(submission, /^app_id: nimi\.shijing$/m);
-  assert.match(submission, /^profile: standalone$/m);
-  assert.match(submission, /^native_bundle_identifier: ai\.nimi\.apps\.nimi\.shijing$/m);
-  assert.equal(existsSync(new URL('../.nimi/scaffold.lock.json', import.meta.url)), false);
-  assert.equal(existsSync(new URL('../src-electron', import.meta.url)), false);
+  for (const retiredPath of [
+    '.nimi/scaffold.lock.json',
+    '.nimi/app-scaffold/intent.json',
+    '.nimi/config/app-identity.yaml',
+    '.nimi/config/build-profile.yaml',
+    '.nimi/config/governance.yaml',
+    '.nimi/admission/submission.yaml',
+    '.nimi/contracts/scaffold-boundary.yaml',
+    'NIMI_APP.en.md',
+    'src-electron',
+  ]) {
+    assert.equal(existsSync(new URL(`../${retiredPath}`, import.meta.url)), false, `${retiredPath} should not exist`);
+  }
+  assert.equal(existsSync(new URL('../NIMI_APP.md', import.meta.url)), true);
+  assert.equal(existsSync(new URL('../NIMI_APP.zh.md', import.meta.url)), true);
   assert.equal(packageJson.scripts.dev, 'nimi-app dev --shell electron');
   assert.equal(packageJson.scripts['dev:renderer'], 'vite --host 127.0.0.1 --port 1430 --strictPort');
   assert.equal(packageJson.scripts['dev:electron'], undefined);
@@ -62,19 +78,31 @@ test('manifest declares App Access with the minimal domain set on the shared man
   assert.equal(packageJson.devDependencies['@electron/packager'], undefined);
 });
 
-test('renderer consumes the App self text candidate path without portable authority', () => {
+test('renderer consumes the App self text-generate scenario path via host-injected app-shell without portable authority', () => {
+  const indexHtml = read('index.html');
+  const mainEntry = read('src/main.tsx');
+  const webEntry = read('src/main.web.tsx');
+  const mobileEntry = read('src/main.mobile.tsx');
   const runtime = read('src/shell/local-development/shijing-local-app-runtime.ts');
   const status = read('src/shell/local-development/shijing-local-development-status.tsx');
   const productArea = read('src/shell/routes/product-area.tsx');
   const runtimeAI = read('src/shell/ai/shijing-runtime-ai.ts');
 
-  assert.match(read('src/main.tsx'), /createDesktopNimiAppSession/);
-  assert.match(read('src/main.web.tsx'), /createWebNimiAppSession/);
+  assert.match(indexHtml, /<nimi-shell><\/nimi-shell>/);
+  assert.match(mainEntry, /mountShijing/);
+  assert.match(mainEntry, /openDesktopIntent/);
+  assert.doesNotMatch(mainEntry, /@nimiplatform\/app-shell\/runtime|@nimiplatform\/kit\/auth\/app/);
+  assert.match(webEntry, /mountShijing/);
+  assert.doesNotMatch(webEntry, /@nimiplatform\/app-shell\/runtime|@nimiplatform\/kit\/auth\/app/);
+  assert.match(mobileEntry, /createMobileNimiAppSession/);
+  assert.match(mobileEntry, /ensureNimiShellMounted/);
+  assert.match(mobileEntry, /@nimiplatform\/app-shell\/mobile/);
+  assert.doesNotMatch(mobileEntry, /@nimiplatform\/app-shell\/runtime/);
   assert.match(runtime, /extractNimiErrorFields/);
   assert.doesNotMatch(runtime, /SHIJING_AGENTS_INTERACT_PERMISSION|agents\.interact|permissions\./);
   assert.doesNotMatch(status, /auth\.status/);
   assert.match(status, /aiConfig\.get/);
-  assert.match(read('src/main.tsx'), /openDesktopIntent/);
+  assert.match(status, /<nimi-model-pill\s+slot-id="main"/);
   assert.doesNotMatch(status, /agents\.listReferences|selectedAgentHandle/);
   assert.doesNotMatch(status, /permissions\.|agents\.interact/);
   assert.match(
@@ -87,10 +115,12 @@ test('renderer consumes the App self text candidate path without portable author
   assert.doesNotMatch(productArea, /currentUser|ShijingShellAccount|<ShijingShell\s+account=/);
   assert.match(productArea, /createShijingRuntimeAiClient/);
   assert.match(productArea, /createShijingConversationChatBridge/);
-  assert.match(runtimeAI, /client\.ai\.text\.generateCandidate/);
+  assert.match(runtimeAI, /client\.ai\.scenario\.execute/);
+  assert.match(runtimeAI, /type:\s*'text-generate'/);
+  assert.match(runtimeAI, /selection:\s*\{\s*slotId:\s*SHIJING_MAIN_AI_SLOT_ID\s*\}/);
   assert.doesNotMatch(
     runtimeAI,
-    /agents\.listReferences|conversation\.(?:open|send|subscribe)|NimiLocalAppAgentHandle|localAgentId|subjectUserId|runNimiTextGenerate/,
+    /generateCandidate|agents\.listReferences|conversation\.(?:open|send|subscribe)|NimiLocalAppAgentHandle|localAgentId|subjectUserId|runNimiTextGenerate/,
   );
   assert.doesNotMatch(
     `${runtime}\n${status}\n${runtimeAI}`,

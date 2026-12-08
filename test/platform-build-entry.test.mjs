@@ -11,7 +11,7 @@ for (const platform of ['web', 'mobile']) {
     const result = await build({
       root,
       configFile: path.join(root, `vite.${platform}.config.ts`),
-      mode: platform === 'web' ? 'web-release' : platform,
+      mode: platform,
       logLevel: 'silent',
       build: { write: false, minify: false },
     });
@@ -22,5 +22,21 @@ for (const platform of ['web', 'mobile']) {
       .map(id => id.replaceAll('\\', '/'));
     assert.ok(modules.some(id => id.endsWith(`/src/main.${platform}.tsx`)), `${platform} session entry was not bundled`);
     assert.ok(!modules.some(id => id.endsWith('/src/main.tsx')), 'Desktop session entry leaked into the remote bundle');
+    if (platform === 'web') {
+      assert.ok(
+        !modules.some(id => id.includes('/@nimiplatform/app-shell/dist/runtime') || id.includes('/@nimiplatform/app-shell/dist/elements/')),
+        'Web bundle must not pull in app-shell runtime custom element registration',
+      );
+    }
+    if (platform === 'mobile') {
+      assert.ok(
+        modules.some(id => id.includes('/@nimiplatform/app-shell/dist/mobile')),
+        'Mobile bundle must import @nimiplatform/app-shell/mobile',
+      );
+      assert.ok(
+        !modules.some(id => id.includes('/@nimiplatform/app-shell/dist/runtime')),
+        'Mobile bundle must not import @nimiplatform/app-shell/runtime',
+      );
+    }
   });
 }

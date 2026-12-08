@@ -10,14 +10,18 @@ const deferred = () => { let resolve; const promise = new Promise(r => { resolve
 
 test('a completed candidate from an ended connection cannot become a new reading', async () => {
   const reply = deferred(), controller = new AbortController();
-  const client = { ai: { text: { generateCandidate: () => reply.promise } } };
+  const client = { ai: { scenario: { execute: () => reply.promise } } };
   const ai = createShijingRuntimeAiClient({ client, signal: controller.signal });
   const operation = ai.generate('rijing', { system_prompt: 'fixture', user_prompt: 'fixture' });
-  controller.abort(); reply.resolve({ text: 'Late private interpretation', finishReason: 'stop' });
+  controller.abort();
+  reply.resolve({
+    output: { type: 'text-generate', items: [{ type: 'text', text: 'Late private interpretation' }], finishReason: 'stop' },
+    traceId: 'trace-late',
+  });
   const result = await operation;
   assert.equal(result.ok, false); assert.equal('output' in result, false);
   let calls = 0;
-  await assert.rejects(generateShijingTextCandidate({ client: { ai: { text: { generateCandidate() { calls++; } } } }, signal: controller.signal, system: '', user: '' }), { name: 'AbortError' });
+  await assert.rejects(generateShijingTextCandidate({ client: { ai: { scenario: { execute() { calls++; } } } }, signal: controller.signal, system: '', user: '' }), { name: 'AbortError' });
   assert.equal(calls, 0);
 });
 

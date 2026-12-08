@@ -98,18 +98,13 @@ test('ShiJing restores effective facts only for the acknowledged AIConfig revisi
   assert.equal(shouldApplyShijingAIConfigRefresh(null, '2', '2'), false);
 });
 
-test('ShiJing mounts its covered self-owner AIConfig editor without a Desktop write bridge', async () => {
+test('ShiJing delegates model selection to nimi-model-pill and nimi-shell without retired Kit editors', async () => {
   const source = await readFile(new URL(
     '../src/shell/local-development/shijing-local-development-status.tsx',
     import.meta.url,
   ), 'utf8');
-  assert.match(source, /ModelConfigAIConfigSurface/u);
-  assert.match(source, /scope\.client\.aiConfig\.overwrite/u);
-  assert.match(source, /scope\.client\.aiConfig\.listOptions/u);
-  assert.match(
-    source,
-    /applyAIConfigSnapshot\([\s\S]*refreshAIConfigEffectiveSelections\(result\.revision\)/u,
-  );
-  assert.match(source, /capabilityContracts=\{\['text\.generate'\]\}/u);
-  assert.doesNotMatch(source, /loadoutRef/u);
+  assert.match(source, /<nimi-model-pill\s+slot-id="main"/u);
+  assert.match(source, /openModelDrawer\('main'\)/u);
+  assert.match(source, /scope\.client\.aiConfig\.get/u);
+  assert.doesNotMatch(source, /ModelConfigAIConfigSurface|loadoutRef/u);
 });

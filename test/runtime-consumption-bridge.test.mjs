@@ -14,10 +14,17 @@ import {
 function clientReturning(text, calls) {
   return {
     ai: {
-      text: {
-        async generateCandidate(input) {
-          calls.push(input);
-          return { text, finishReason: 'stop', traceId: 'trace-shijing-1' };
+      scenario: {
+        async execute(spec, options) {
+          calls.push({ spec, options });
+          return {
+            output: {
+              type: 'text-generate',
+              items: [{ type: 'text', text }],
+              finishReason: 'stop',
+            },
+            traceId: 'trace-shijing-1',
+          };
         },
       },
     },
@@ -48,39 +55,50 @@ function promptRequest() {
   };
 }
 
-test('ShiJing text generation uses one bounded App self candidate request', async () => {
+test('ShiJing text generation uses one bounded App self scenario execute request on slot main', async () => {
   const calls = [];
   const client = clientReturning('candidate text', calls);
+  const controller = new AbortController();
 
   const text = await generateShijingTextCandidate({
-    client: client, signal: new AbortController().signal,
+    client,
+    signal: controller.signal,
     system: 'system contract',
     user: 'user evidence',
   });
 
   assert.equal(text, 'candidate text');
   assert.deepEqual(calls, [{
-    messages: [
-      { role: 'system', text: 'system contract' },
-      { role: 'user', text: 'user evidence' },
-    ],
+    spec: {
+      type: 'text-generate',
+      messages: [
+        { role: 'system', text: 'system contract' },
+        { role: 'user', text: 'user evidence' },
+      ],
+    },
+    options: {
+      signal: controller.signal,
+      selection: { slotId: 'main' },
+    },
   }]);
   assert.equal('agents' in client, false);
   assert.equal('conversation' in client, false);
 });
 
-test('Runtime wording applies the direct candidate without Agent framing', async () => {
+test('Runtime wording applies the direct scenario result without Agent framing', async () => {
   const calls = [];
   const client = clientReturning(JSON.stringify(rijingPatch()), calls);
-  const runtimeAI = createShijingRuntimeAiClient({ client: client, signal: new AbortController().signal });
+  const runtimeAI = createShijingRuntimeAiClient({ client, signal: new AbortController().signal });
 
   const result = await runtimeAI.generate('rijing', promptRequest());
 
   assert.equal(result.ok, true);
   if (result.ok) assert.equal(result.output.summary, 'Runtime refined day.');
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].messages[0].text, 'system contract');
-  assert.equal(calls[0].messages[1].text, 'user contract');
+  assert.equal(calls[0].spec.type, 'text-generate');
+  assert.equal(calls[0].spec.messages[0].text, 'system contract');
+  assert.equal(calls[0].spec.messages[1].text, 'user contract');
+  assert.deepEqual(calls[0].options.selection, { slotId: 'main' });
   assert.equal(JSON.stringify(calls).includes('Agent transport framing'), false);
   assert.equal(JSON.stringify(calls).includes('<message'), false);
 });
@@ -88,7 +106,7 @@ test('Runtime wording applies the direct candidate without Agent framing', async
 test('ShiJing-owned consultation remains grounded and uses no Runtime Agent conversation', async () => {
   const calls = [];
   const client = clientReturning('Grounded ShiJing answer.', calls);
-  const bridge = createShijingConversationChatBridge({ client: client, signal: new AbortController().signal });
+  const bridge = createShijingConversationChatBridge({ client, signal: new AbortController().signal });
 
   const result = await bridge.send({
     user_message: 'What should I focus on?',
@@ -98,25 +116,27 @@ test('ShiJing-owned consultation remains grounded and uses no Runtime Agent conv
 
   assert.deepEqual(result, { ok: true, text: 'Grounded ShiJing answer.' });
   assert.equal(calls.length, 1);
-  assert.match(calls[0].messages[0].text, /ShiJing 问镜/u);
-  assert.match(calls[0].messages[1].text, /What should I focus on/u);
+  assert.match(calls[0].spec.messages[0].text, /ShiJing 问镜/u);
+  assert.match(calls[0].spec.messages[1].text, /What should I focus on/u);
+  assert.deepEqual(calls[0].options.selection, { slotId: 'main' });
   assert.equal('agents' in client, false);
   assert.equal('conversation' in client, false);
 });
 
-test('typed candidate failures remain Runtime AI failures without fallback', async () => {
+test('typed scenario failures remain Runtime AI failures without fallback', async () => {
   const runtimeAI = createShijingRuntimeAiClient({
     client: {
       ai: {
-        text: {
-          async generateCandidate() {
+        scenario: {
+          async execute() {
             throw Object.assign(new Error('AI_CONFIG_NOT_FOUND'), {
               reasonCode: 'AI_CONFIG_NOT_FOUND',
             });
           },
         },
       },
-    }, signal: new AbortController().signal,
+    },
+    signal: new AbortController().signal,
   });
 
   const result = await runtimeAI.generate('rijing', promptRequest());
@@ -128,14 +148,25 @@ test('typed candidate failures remain Runtime AI failures without fallback', asy
   }
 });
 
-test('consultation preserves the owner recovery evidence on a failed candidate', async () => {
-  const bridge = createShijingConversationChatBridge({ client: {
-    ai: { text: { async generateCandidate() {
-      throw Object.assign(new Error('bounded failure'), { envelope: {
-        code: 'runtime-permission-denied', reasonCode: 'app-operation-not-covered', actionHint: 'review_permissions',
-      } });
-    } } },
-  }, signal: new AbortController().signal });
+test('consultation preserves the owner recovery evidence on a failed scenario execute', async () => {
+  const bridge = createShijingConversationChatBridge({
+    client: {
+      ai: {
+        scenario: {
+          async execute() {
+            throw Object.assign(new Error('bounded failure'), {
+              envelope: {
+                code: 'runtime-permission-denied',
+                reasonCode: 'app-operation-not-covered',
+                actionHint: 'review_permissions',
+              },
+            });
+          },
+        },
+      },
+    },
+    signal: new AbortController().signal,
+  });
   const result = await bridge.send({ user_message: 'A question', source_readings: [validReading()], conversation_turns: [] });
   assert.equal(result.ok, false);
   assert.equal(result.error.runtime_code, 'runtime-permission-denied');

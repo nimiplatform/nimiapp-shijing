@@ -118,7 +118,7 @@ function KeyboardFixture() {
 await i18n.changeLanguage('zh');
 createRoot(document.getElementById('root')!).render(
   <I18nextProvider i18n={i18n}>
-    <NimiThemeProvider accentPack="nimi-accent" defaultScheme="light">
+    <NimiThemeProvider defaultScheme="light">
       <TooltipProvider>
         {params.get('surface') === 'keyboard' ? <KeyboardFixture /> : params.get('surface') === 'web-recovery' ? (
           <WebRecoveryFixture throwOnAsk={params.get('ai') === 'throw'} />
