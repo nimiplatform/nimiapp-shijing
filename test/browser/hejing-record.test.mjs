@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 
 test('HeJing edits preserve shared memory metadata and failed saves retain the draft', async () => {
   const server = await createServer({
+    configFile: fileURLToPath(new URL('./vite.config.ts', import.meta.url)),
     root: fileURLToPath(new URL('../../', import.meta.url)),
     cacheDir: '.nimi/local/hejing-record-vite-cache',
     server: { host: '127.0.0.1', port: 0 },

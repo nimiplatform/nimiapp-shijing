@@ -126,7 +126,7 @@ export function MingJingRectify({
             <DatePicker
               id="mingjing-rectify-event-date"
               value={date}
-              onChange={(next) => setDate(next)}
+              onValueChange={(next) => setDate(next)}
               placeholder={e.datePlaceholder}
               className="shijing-mj-events__date-input"
               style={{ paddingRight: 56 }}

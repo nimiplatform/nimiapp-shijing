@@ -98,7 +98,7 @@ export function MingJingEvents({
             <DatePicker
               id="mingjing-event-date"
               value={date}
-              onChange={(next) => setDate(next)}
+              onValueChange={(next) => setDate(next)}
               placeholder={m.datePlaceholder}
               className="shijing-mj-events__date-input"
               style={{ paddingRight: 56 }}

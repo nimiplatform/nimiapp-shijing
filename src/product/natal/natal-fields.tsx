@@ -100,7 +100,7 @@ export function NatalFields({ draft, onChange, idPrefix }: NatalFieldsProps) {
             <DatePicker
               id={id('date')}
               value={draft.local_date_text}
-              onChange={(next) => onChange('local_date_text', next)}
+              onValueChange={(next) => onChange('local_date_text', next)}
             />
           </div>
         ) : (

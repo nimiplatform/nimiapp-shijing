@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 
 async function withFixture(query, run) {
   const server = await createServer({
+    configFile: fileURLToPath(new URL('./vite.config.ts', import.meta.url)),
     root: fileURLToPath(new URL('../../', import.meta.url)),
     cacheDir: '.nimi/local/audit-surfaces-vite-cache',
     server: { host: '127.0.0.1', port: 0 },

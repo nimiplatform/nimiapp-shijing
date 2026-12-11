@@ -6,6 +6,7 @@ import { createServer } from 'vite';
 
 test('RiJing exposes a working manual retry after a failed save and publishes only after recovery', async () => {
   const server = await createServer({
+    configFile: fileURLToPath(new URL('./vite.config.ts', import.meta.url)),
     root: fileURLToPath(new URL('../../', import.meta.url)),
     cacheDir: '.nimi/local/rijing-recovery-vite-cache',
     server: { host: '127.0.0.1', port: 0 },
@@ -48,6 +49,7 @@ test('RiJing exposes a working manual retry after a failed save and publishes on
 
 async function withRecoveryScenario(scenario, run) {
   const server = await createServer({
+    configFile: fileURLToPath(new URL('./vite.config.ts', import.meta.url)),
     root: fileURLToPath(new URL('../../', import.meta.url)),
     cacheDir: '.nimi/local/rijing-recovery-vite-cache',
     server: { host: '127.0.0.1', port: 0 },

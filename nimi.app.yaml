@@ -11,7 +11,7 @@ locales:
   en:
     display_name: ShiJing
     summary: Deterministic Four Pillars, Ziwei, and 24 Solar Terms chart calculations paired with AI-assisted personal rhythm reflection.
-  zh:
+  zh-CN:
     display_name: 时镜
     summary: 结合四柱与节气等确定性排盘，提供个人节律观察与解读。
 surface_tone: auto

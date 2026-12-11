@@ -20,7 +20,7 @@ test('manifest declares v2 App Access, carriers, and ai_slots on the shared mana
   assert.match(manifest, /^\s{2}- mobile$/m);
   assert.match(manifest, /^locales:$/m);
   assert.match(manifest, /^\s{2}en:$/m);
-  assert.match(manifest, /^\s{2}zh:$/m);
+  assert.match(manifest, /^\s{2}zh-CN:$/m);
   assert.match(manifest, /^surface_tone: auto$/m);
   assert.match(manifest, /^desktop:$/m);
   assert.match(manifest, /^\s{2}window:$/m);
@@ -59,7 +59,7 @@ test('manifest declares v2 App Access, carriers, and ai_slots on the shared mana
     assert.equal(existsSync(new URL(`../${retiredPath}`, import.meta.url)), false, `${retiredPath} should not exist`);
   }
   assert.equal(existsSync(new URL('../NIMI_APP.md', import.meta.url)), true);
-  assert.equal(existsSync(new URL('../NIMI_APP.zh.md', import.meta.url)), true);
+  assert.equal(existsSync(new URL('../NIMI_APP.zh-CN.md', import.meta.url)), true);
   assert.equal(packageJson.scripts.dev, 'nimi-app dev --shell electron');
   assert.equal(packageJson.scripts['dev:renderer'], 'vite --host 127.0.0.1 --port 1430 --strictPort');
   assert.equal(packageJson.scripts['dev:electron'], undefined);
