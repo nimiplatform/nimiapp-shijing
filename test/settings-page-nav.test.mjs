@@ -85,11 +85,6 @@ test('settings sub-page stacks every module in one card without a left module ra
   assert.match(settingsPageSource, /<LocalDataDiagnosticsSection[^>]*surfaces=\{localDataSurfaces\}/);
   assert.match(settingsPageSource, /page\.surfaces\.map/);
 
-  // The host-injected extra module (时镜 AI 配置) renders as the last row.
-  assert.match(settingsPageSource, /extras\.targetId/);
-  assert.match(settingsPageSource, /extras\.navLabel/);
-  assert.match(settingsPageSource, /extras\.content/);
-
   // The left module rail and one-pane-at-a-time switching are gone entirely.
   assert.doesNotMatch(settingsPageSource, /surface-nav/);
   assert.doesNotMatch(settingsPageSource, /settingsModuleNavItems/);

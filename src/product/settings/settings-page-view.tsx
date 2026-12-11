@@ -15,7 +15,6 @@ import {
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from 'react';
 import { PageDetailLayout } from '@nimiplatform/kit/ui';
 import {
@@ -34,29 +33,16 @@ import { useShijingStore } from '../state/shijing-store.tsx';
 import { LocalDataDiagnosticsSection } from './local-data-diagnostics-section.tsx';
 import { MethodProfileEditor } from './method-profile-editor.tsx';
 import { ResponsePreferencesEditor } from './response-preferences-editor.tsx';
-import { SettingsRow } from './settings-row.tsx';
 import { SettingsSurfaceSection } from './settings-surfaces.tsx';
 import { UiLanguageSwitch } from './ui-language-switch.tsx';
 
 export type ShijingSettingsFocusTarget =
   | 'self_profile_editor'
   | 'method_profile'
-  | 'ai_configuration'
   | 'privacy_local_data';
-
-// Host-injected extra module rendered as the last row on the 设置 sub-page.
-// The product layer owns no such module itself — the local-development
-// carrier uses this to place its session / AI-config status inside settings
-// instead of above the product shell. Absent in previews and tests.
-export interface SettingsPageExtraModule {
-  readonly targetId: string;
-  readonly navLabel: string;
-  readonly content: ReactNode;
-}
 
 const SETTINGS_FOCUS_TARGET_IDS: Partial<Record<ShijingSettingsFocusTarget, string>> = {
   method_profile: 'settings-method-profile',
-  ai_configuration: 'settings-local-development',
   privacy_local_data: 'settings-privacy-local-data',
 };
 
@@ -68,8 +54,6 @@ export interface SettingsPageViewProps {
   // menu (see the subnav below). Drives the same `activePage` state in the
   // shell that the avatar menu sets.
   readonly onNavigate: (pageId: ShijingSettingsPageId) => void;
-  // Optional host-injected extra module on the 设置 sub-page only.
-  readonly settingsExtras?: SettingsPageExtraModule | null;
 }
 
 // @nimi-authority: rule.shijing.ia.r004
@@ -78,7 +62,6 @@ export function SettingsPageView({
   focusTarget,
   onBack,
   onNavigate,
-  settingsExtras,
 }: SettingsPageViewProps) {
   const copy = useProductCopy();
   const { state, presence_verification_client } = useShijingStore();
@@ -197,7 +180,6 @@ export function SettingsPageView({
 
   // The extra module only belongs to the 设置 sub-page; on sibling sub-pages
   // it is not rendered.
-  const extras = page.id === 'settings' ? (settingsExtras ?? null) : null;
   const localDataSurfaces = page.surfaces.filter(
     (surface) => surface === 'privacy_local_data' || surface === 'diagnostics',
   );
@@ -242,30 +224,6 @@ export function SettingsPageView({
               />
             );
           })}
-          {extras ? (
-            <SettingsRow
-              id={extras.targetId}
-              icon={
-                <svg
-                  className="sjp-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
-                  <path d="M3.3 8.3L12 13l8.7-4.7" />
-                  <path d="M12 13v9" />
-                </svg>
-              }
-              title={extras.navLabel}
-            >
-              {extras.content}
-            </SettingsRow>
-          ) : null}
         </div>
       </div>
     ) : (

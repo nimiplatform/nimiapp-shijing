@@ -67,7 +67,6 @@ interface ShijingStoreValue {
   readonly connection_signal?: AbortSignal;
   readonly ai_config_ready: boolean | null;
   readonly open_runtime_ai_recovery: OpenRuntimeAiRecovery | null;
-  readonly open_model_settings: (() => void) | null;
 }
 
 const ShijingStoreContext = createContext<ShijingStoreValue | null>(null);
@@ -91,7 +90,6 @@ interface ShijingStoreProviderProps {
   readonly presenceVerificationClient?: PresenceVerificationClient;
   readonly aiConfigReady?: boolean | null;
   readonly openRuntimeAiRecovery?: OpenRuntimeAiRecovery;
-  readonly openModelSettings?: () => void;
   readonly children: ReactNode;
 }
 
@@ -265,7 +263,6 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
       connection_signal: props.connectionSignal,
       ai_config_ready: props.aiConfigReady ?? null,
       open_runtime_ai_recovery: props.openRuntimeAiRecovery ?? null,
-      open_model_settings: props.openModelSettings ?? null,
     }),
     [
       state,
@@ -281,7 +278,6 @@ export function ShijingStoreProvider(props: ShijingStoreProviderProps) {
       props.connectionSignal,
       runtimeReady,
       props.openRuntimeAiRecovery,
-      props.openModelSettings,
     ],
   );
 

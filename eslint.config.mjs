@@ -15,6 +15,7 @@ export default defineConfig([
     'artifacts/**',
     '.codex-artifacts/**',
     '.nimi/local/**',
+    '**/.vite/**',
     'node_modules/**',
     '*.config.ts',
     '*.config.mjs',

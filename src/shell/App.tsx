@@ -49,13 +49,8 @@ function AppFrame({ platform }: { platform: ShijingPlatform }) {
               : undefined
           }
         />
-      ) : (
-        <header className="shijing-web-account">
-          <nimi-model-pill slot-id="main" />
-          <nimi-status-pill variant="compact" align="end" />
-        </header>
-      )}
-      <div className={`shijing-window-content${ready ? '' : ' shijing-window-content--gated'}`}>
+      ) : null}
+      <div className="shijing-window-content">
         <RuntimeAccessBoundary platform={platform} />
       </div>
     </div>

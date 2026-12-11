@@ -1,10 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import {
   projectShijingAIConfig,
-  shouldApplyShijingAIConfigRefresh,
 } from '../src/shell/ai/shijing-ai-config.ts';
 
 function localSnapshot({
@@ -91,20 +89,17 @@ test('ShiJing keeps blocked and stale effective facts non-ready', () => {
   });
 });
 
-test('ShiJing restores effective facts only for the acknowledged AIConfig revision', () => {
-  assert.equal(shouldApplyShijingAIConfigRefresh('2', '2', '2'), true);
-  assert.equal(shouldApplyShijingAIConfigRefresh('3', '2', '2'), false);
-  assert.equal(shouldApplyShijingAIConfigRefresh('2', '1', '2'), false);
-  assert.equal(shouldApplyShijingAIConfigRefresh(null, '2', '2'), false);
-});
-
-test('ShiJing delegates model selection to nimi-model-pill and nimi-shell without retired Kit editors', async () => {
-  const source = await readFile(new URL(
-    '../src/shell/local-development/shijing-local-development-status.tsx',
-    import.meta.url,
-  ), 'utf8');
-  assert.match(source, /<nimi-model-pill\s+slot-id="main"/u);
-  assert.match(source, /openModelDrawer\('main'\)/u);
-  assert.match(source, /scope\.client\.aiConfig\.get/u);
-  assert.doesNotMatch(source, /ModelConfigAIConfigSurface|loadoutRef/u);
+test('model recovery uses the active shell and access recovery uses the current carrier', async () => {
+  const { openShijingRuntimeAiRecovery } = await import('../src/shell/ai/shijing-ai-recovery.ts');
+  const actions = [];
+  const shell = {
+    openModelDrawer: slot => actions.push(slot),
+    session: { async recheck() { actions.push('recheck'); } },
+  };
+  const desktop = { kind: 'desktop', async openAccess() { actions.push('desktop'); } };
+  await openShijingRuntimeAiRecovery('model_configuration', shell, desktop);
+  await openShijingRuntimeAiRecovery('provider_product_activation', shell, { kind: 'mobile' });
+  await openShijingRuntimeAiRecovery('runtime_access', shell, { kind: 'web' });
+  await openShijingRuntimeAiRecovery('runtime_access', shell, desktop);
+  assert.deepEqual(actions, ['main', 'main', 'recheck', 'desktop']);
 });

@@ -1,6 +1,6 @@
 # ShiJing User Guide
 
-ShiJing pairs deterministic classical Four Pillars (Bazi), 24 Solar Terms, and major-cycle calculations with AI-assisted semantic reflection, helping you observe personal rhythms, clarify decisions, and understand relationships over time.
+Enter birth details to calculate a Four Pillars chart. Explore the solar terms and cycles, then choose whether to request an interpretation. To choose a text model, use the Nimi button on the side.
 
 ---
 

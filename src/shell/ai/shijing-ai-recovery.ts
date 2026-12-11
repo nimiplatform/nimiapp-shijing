@@ -1,24 +1,18 @@
-import { getNimiShell } from '@nimiplatform/app-shell';
-import { openDesktopIntent } from '@nimiplatform/kit/shell/renderer/bridge';
-import type { OpenRuntimeAiRecovery } from '../../domain/reading.ts';
+import type { NimiShellElement } from '@nimiplatform/app-shell';
+import type { RuntimeAiFailureRecoveryKind } from '../../domain/reading.ts';
+import type { ShijingPlatform } from '../mount-shijing.js';
 
 // @nimi-authority: rule.shijing.ia.r005
-export const openShijingRuntimeAiRecovery: OpenRuntimeAiRecovery = async (kind) => {
+export async function openShijingRuntimeAiRecovery(
+  kind: Exclude<RuntimeAiFailureRecoveryKind, 'retry'>,
+  shell: NimiShellElement,
+  platform: ShijingPlatform,
+): Promise<void> {
   if (kind !== 'runtime_access') {
-    const shell = getNimiShell();
-    if (shell?.ready) {
-      shell.openModelDrawer('main');
-      return;
-    }
+    shell.openModelDrawer('main');
+    return;
   }
-  const result = await openDesktopIntent({
-    intent: {
-      kind: 'open-apps',
-      appId: 'nimi.shijing',
-      ...(kind === 'runtime_access' ? {} : { section: 'ai-models' }),
-    },
-  });
-  if (result.status === 'rejected') {
-    throw new Error(`${result.reasonCode}: ${result.actionHint}`);
-  }
-};
+  if (platform.kind === 'desktop') return platform.openAccess();
+  if (!shell.session) throw new Error('RUNTIME_SESSION_UNAVAILABLE');
+  await shell.session.recheck();
+}

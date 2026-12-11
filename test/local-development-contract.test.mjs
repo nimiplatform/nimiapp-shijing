@@ -83,10 +83,10 @@ test('renderer consumes the App self text-generate scenario path via host-inject
   const mainEntry = read('src/main.tsx');
   const webEntry = read('src/main.web.tsx');
   const mobileEntry = read('src/main.mobile.tsx');
-  const runtime = read('src/shell/local-development/shijing-local-app-runtime.ts');
-  const status = read('src/shell/local-development/shijing-local-development-status.tsx');
   const productArea = read('src/shell/routes/product-area.tsx');
   const runtimeAI = read('src/shell/ai/shijing-runtime-ai.ts');
+  const errors = read('src/shell/local-development/shijing-local-app-runtime.ts');
+  assert.match(errors, /extractNimiErrorFields/);
 
   assert.match(indexHtml, /<nimi-shell><\/nimi-shell>/);
   assert.match(mainEntry, /mountShijing/);
@@ -98,13 +98,8 @@ test('renderer consumes the App self text-generate scenario path via host-inject
   assert.match(mobileEntry, /ensureNimiShellMounted/);
   assert.match(mobileEntry, /@nimiplatform\/app-shell\/mobile/);
   assert.doesNotMatch(mobileEntry, /@nimiplatform\/app-shell\/runtime/);
-  assert.match(runtime, /extractNimiErrorFields/);
-  assert.doesNotMatch(runtime, /SHIJING_AGENTS_INTERACT_PERMISSION|agents\.interact|permissions\./);
-  assert.doesNotMatch(status, /auth\.status/);
-  assert.match(status, /aiConfig\.get/);
-  assert.match(status, /<nimi-model-pill\s+slot-id="main"/);
-  assert.doesNotMatch(status, /agents\.listReferences|selectedAgentHandle/);
-  assert.doesNotMatch(status, /permissions\.|agents\.interact/);
+  assert.match(productArea, /scope\.client\.aiConfig\.get/);
+  assert.doesNotMatch(productArea, /auth\.status|agents\.listReferences|selectedAgentHandle|permissions\.|agents\.interact/);
   assert.match(
     productArea,
     /new ShijingRuntimeStoragePersistenceClient\(/,
@@ -123,50 +118,16 @@ test('renderer consumes the App self text-generate scenario path via host-inject
     /generateCandidate|agents\.listReferences|conversation\.(?:open|send|subscribe)|NimiLocalAppAgentHandle|localAgentId|subjectUserId|runNimiTextGenerate/,
   );
   assert.doesNotMatch(
-    `${runtime}\n${status}\n${runtimeAI}`,
+    `${productArea}\n${runtimeAI}`,
     /runtimeEndpoint|NIMI_RUNTIME_GRPC_ADDR|bearerToken|accessToken|sessionProof\s*[:=]|grantId\s*[:=]/,
   );
 });
 
-test('local development status renders inside the settings page, not above the product shell', () => {
+test('product settings contain no duplicate model or account controls', () => {
   const productArea = read('src/shell/routes/product-area.tsx');
-  const shell = read('src/product/shell/shijing-shell.tsx');
-  const settingsPage = read('src/product/settings/settings-page-view.tsx');
-  const styles = read('src/styles.css');
-
-  // The status panel is injected into the 设置 sub-page as an extra module.
-  assert.match(productArea, /targetId: 'settings-local-development'/);
-  assert.match(productArea, /<ShijingShell settingsExtras=\{settingsExtras\}[^>]*\/>/);
-  // Saved RiJing Readings are published through the SDK App activity client.
+  const frame = read('src/shell/App.tsx');
   assert.match(productArea, /activity=\{activity\}/);
-  assert.doesNotMatch(productArea, /^\s*<ShijingLocalDevelopmentStatus \/>$/m);
-  assert.match(shell, /settingsExtras=\{props\.settingsExtras \?\? null\}/);
-  assert.match(settingsPage, /extras\.targetId/);
-  assert.match(settingsPage, /extras\.content/);
-
-  // The shell grid is single-row again: no status band above the product.
-  assert.match(
-    styles,
-    /\.shijing-local-development-shell\s*\{[^}]*grid-template-rows:\s*minmax\(0, 1fr\)/s,
-  );
-  assert.match(
-    styles,
-    /\.shijing-local-development-shell\s*>\s*\.shijing-app\s*\{[^}]*height:\s*100%/s,
-  );
-  assert.doesNotMatch(
-    styles,
-    /\.shijing-local-development-shell\s*\{[^}]*grid-template-rows:\s*auto/s,
-  );
-  // The panel flows with the settings scroll container instead of capping its
-  // own height, and it is never fixed-positioned over product controls.
-  assert.doesNotMatch(
-    styles,
-    /\.shijing-local-development\s*\{[^}]*position:\s*fixed/s,
-  );
-  assert.doesNotMatch(
-    styles,
-    /\.shijing-local-development\s*\{[^}]*max-height/s,
-  );
+  assert.doesNotMatch(frame + productArea, /nimi-(status|model)-pill|ShijingLocalDevelopmentStatus/);
 });
 
 test('app-managed Runtime model and self-auth paths are removed', () => {

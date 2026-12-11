@@ -385,13 +385,13 @@ readingFailure: {
   recovery: {
     labels: { model_configuration: '检查 AI 模型', provider_product_activation: '检查服务开通或更换模型', runtime_access: '检查 Nimi 访问', retry: '重新生成' },
     guidance: {
-      model_configuration: '请为时镜选择可用的文本模型，完成后回来重新生成。',
-      provider_product_activation: '请在云厂商开通对应服务，或在时镜的 AI 配置中更换已开通的模型，完成后重新生成。',
+      model_configuration: '用侧边的 Nimi 按钮检查文字模型后，再重新生成。',
+      provider_product_activation: '请向服务商确认使用权限，或用侧边的 Nimi 按钮更换模型。',
       runtime_access: '请在 Nimi Desktop 检查 Runtime、时镜访问权限或安装修复提示，恢复后回来重新生成。',
-      retry: '本次 AI 输出未通过校验，没有保存为解读。可以重新生成；若持续失败，请检查时镜的 AI 配置。',
+      retry: '这次生成的内容没有通过校验，未保存为解读。可以重试或用侧边的 Nimi 按钮更换模型。',
     },
-    opened: '已打开 Nimi Desktop 的时镜入口。如有多个来源，请选择当前正在运行的时镜；完成检查后，回来重新生成。',
-    openFailed: '无法打开 Nimi Desktop，请手动打开并完成检查后重试。',
+    opened: '确认连接和所选模型后，请重新生成解读。',
+    openFailed: '没能完成检查，请用侧边的 Nimi 按钮查看连接和模型。',
   },
   headlines: {
     runtime_ai_failed: "生成失败：Runtime AI 不可用或解析失败。",

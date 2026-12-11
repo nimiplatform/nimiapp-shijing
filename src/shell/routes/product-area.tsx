@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getNimiShell, type NimiAppScope } from '@nimiplatform/app-shell';
+import { useEffect, useMemo, useState } from 'react';
+import type { NimiAppScope } from '@nimiplatform/app-shell';
 import { projectShijingAIConfig } from '../ai/shijing-ai-config.ts';
-import { useTranslation } from 'react-i18next';
 import { buildEmptyShiJingSpace } from '../../product/dev/initial-space.ts';
 import { ShijingShell } from '../../product/shell/shijing-shell.tsx';
 import { ShijingStoreProvider } from '../../product/state/shijing-store.tsx';
@@ -12,10 +11,8 @@ import {
   createShijingRuntimeAiClient,
   SHIJING_MAIN_AI_SLOT_ID,
 } from '../ai/shijing-runtime-ai.ts';
-import { ShijingLocalDevelopmentStatus } from '../local-development/shijing-local-development-status.tsx';
 import { ShijingRuntimeStoragePersistenceClient } from '../persistence/shijing-runtime-storage.ts';
 import type { ShijingPlatform } from '../mount-shijing.js';
-import { useShijingNavigation } from '../../product/navigation/app-navigation.tsx';
 import { openShijingRuntimeAiRecovery } from '../ai/shijing-ai-recovery.ts';
 
 /**
@@ -25,18 +22,7 @@ import { openShijingRuntimeAiRecovery } from '../ai/shijing-ai-recovery.ts';
  */
 // @nimi-authority: rule.shijing.product.r002
 export function ProductArea({ scope, platform }: { scope: NimiAppScope | null; platform: ShijingPlatform }) {
-  const openOwnerConfiguration = platform.kind === 'desktop' ? platform.openConfiguration : undefined;
-  const { t } = useTranslation();
-  const { slotVersion } = useShijingShell();
-  const { open } = useShijingNavigation();
-  const openModelSettings = useCallback(() => {
-    const shell = getNimiShell();
-    if (shell?.ready) {
-      shell.openModelDrawer('main');
-      return;
-    }
-    open({ id: 'settings', page: 'settings', focusTarget: 'ai_configuration' });
-  }, [open]);
+  const { shell, slotVersion } = useShijingShell();
   const [aiConfigReady, setAiConfigReady] = useState<boolean | null>(null);
   const shijingPersistenceClient = useMemo(() => scope && new ShijingRuntimeStoragePersistenceClient(scope), [scope]);
   const activity = useMemo(() => scope && ({
@@ -74,22 +60,6 @@ export function ProductArea({ scope, platform }: { scope: NimiAppScope | null; p
     () => scope ? createShijingConversationChatBridge(scope) : undefined,
     [scope],
   );
-  // The development-session status (session + App AIConfig) lives inside the
-  // 设置 settings sub-page as an injected module, not above the product shell.
-  const settingsExtras = useMemo(
-    () => ({
-      targetId: 'settings-local-development',
-      navLabel: t('LocalDevelopment.aiConfig'),
-      content: scope && (
-        <ShijingLocalDevelopmentStatus
-          scope={scope}
-          onReadinessChange={setAiConfigReady}
-          openOwnerConfiguration={openOwnerConfiguration}
-        />
-      ),
-    }),
-    [t, scope, openOwnerConfiguration],
-  );
   return (
     <div className="shijing-local-development-shell" data-testid="shijing-product-area">
       <ShellLayout>
@@ -101,10 +71,9 @@ export function ProductArea({ scope, platform }: { scope: NimiAppScope | null; p
           runtimeAiClient={runtimeAiClient}
           conversationChatBridge={conversationChatBridge}
           aiConfigReady={aiConfigReady}
-          openRuntimeAiRecovery={platform.kind === 'desktop' ? openShijingRuntimeAiRecovery : undefined}
-          openModelSettings={platform.kind === 'desktop' ? undefined : openModelSettings}
+          openRuntimeAiRecovery={shell ? (kind) => openShijingRuntimeAiRecovery(kind, shell, platform) : undefined}
         >
-          <ShijingShell settingsExtras={settingsExtras} activity={activity} />
+          <ShijingShell activity={activity} />
         </ShijingStoreProvider>
       </ShellLayout>
     </div>

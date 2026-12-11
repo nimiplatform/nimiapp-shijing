@@ -385,13 +385,13 @@ readingFailure: {
   recovery: {
     labels: { model_configuration: 'Check AI model', provider_product_activation: 'Check activation or switch model', runtime_access: 'Check Nimi access', retry: 'Generate again' },
     guidance: {
-      model_configuration: 'Choose an available text model for ShiJing, then return and generate again.',
-      provider_product_activation: 'Activate the provider service, or select an activated model in ShiJing’s AI settings, then generate again.',
+      model_configuration: 'Use the Nimi button on the side to check the text model, then generate again.',
+      provider_product_activation: 'Check access with your provider or choose another model using the Nimi button on the side.',
       runtime_access: "Check Runtime status, ShiJing host access, or installation repair instructions in Nimi Desktop, then return and generate again.",
-      retry: 'The AI output did not pass validation and was not saved as a reading. Generate again; if this persists, check ShiJing’s AI settings.',
+      retry: 'The response could not be saved as a reading. Try again or choose another model using the Nimi button on the side.',
     },
-    opened: 'The ShiJing entry was opened in Nimi Desktop. If several sources appear, choose the one currently running. After checking it, return and generate again.',
-    openFailed: 'Could not open Nimi Desktop. Open it manually and complete the checks before retrying.',
+    opened: 'After checking access and the selected model, generate the reading again.',
+    openFailed: 'Could not complete the check. Use the Nimi button on the side to review your connection and model.',
   },
   headlines: {
     runtime_ai_failed: "Generation failed: Runtime AI is unavailable or returned an unreadable response.",
