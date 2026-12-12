@@ -84,7 +84,9 @@ test('RiJing AI configuration recovery reports rejected navigation and permits g
   await page.evaluate(() => { window.rijingTest.observed.rejectNavigation = false; });
   await recovery.click();
   await banner.getByRole('status').waitFor();
-  assert.deepEqual(await page.evaluate(() => window.rijingTest.observed.recoveryTargets), ['model_configuration', 'model_configuration']);
+  const model = { section: 'models', slotId: 'main' };
+  assert.deepEqual(await page.evaluate(() => window.rijingTest.observed.recoveryTargets), [model, model]);
+  assert.equal(await page.evaluate(() => window.rijingTest.observed.aiCalls), 1);
   await page.evaluate(() => window.rijingTest.recoverAi());
   await page.locator('.shijing-rijing__generate').click();
   await page.waitForFunction(() => document.querySelector('[data-testid="rijing-generation-status"]').textContent === 'saved');

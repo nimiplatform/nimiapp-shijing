@@ -1,6 +1,6 @@
 // SJG-ASTRO-11 — Runtime AI wording text parse/apply boundary.
 //
-// The production transport is the protected Local App text-candidate operation
+// The production transport uses the SDK text-generate scenario on the main slot
 // under runtime.consume (src/shell/ai/shijing-runtime-ai.ts). This module owns
 // the deterministic side of that boundary: parsing the returned wording-patch
 // text and applying it onto the deterministic output, fail-closed.

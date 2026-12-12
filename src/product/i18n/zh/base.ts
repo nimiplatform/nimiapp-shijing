@@ -373,13 +373,13 @@ readingFailure: {
   recovery: {
     labels: { model_configuration: '检查 AI 模型', provider_product_activation: '检查服务开通或更换模型', runtime_access: '检查 Nimi 访问', retry: '重新生成' },
     guidance: {
-      model_configuration: '用侧边的 Nimi 按钮检查文字模型后，再重新生成。',
-      provider_product_activation: '请向服务商确认使用权限，或用侧边的 Nimi 按钮更换模型。',
+      model_configuration: '在 Nimi Center 检查文字模型后，再重新生成。',
+      provider_product_activation: '请向服务商确认使用权限，或在 Nimi Center 更换模型。',
       runtime_access: "请在 Nimi Home 检查时镜的访问权限。恢复连接后再生成。",
-      retry: '这次生成的内容没有通过校验，未保存为解读。可以重试或用侧边的 Nimi 按钮更换模型。',
+      retry: '这次生成的内容没有通过校验，未保存为解读。可以重试或在 Nimi Center 更换模型。',
     },
     opened: '确认连接和所选模型后，请重新生成解读。',
-    openFailed: '没能完成检查，请用侧边的 Nimi 按钮查看连接和模型。',
+    openFailed: '没能完成检查，请在 Nimi Center 查看连接和模型。',
   },
   headlines: {
     runtime_ai_failed: "没有收到完整的解读。",

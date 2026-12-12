@@ -373,13 +373,13 @@ readingFailure: {
   recovery: {
     labels: { model_configuration: 'Check AI model', provider_product_activation: 'Check activation or switch model', runtime_access: 'Check Nimi access', retry: 'Generate again' },
     guidance: {
-      model_configuration: 'Use the Nimi button on the side to check the text model, then generate again.',
-      provider_product_activation: 'Check access with your provider or choose another model using the Nimi button on the side.',
+      model_configuration: 'Check the text model in Nimi Center, then generate again.',
+      provider_product_activation: 'Check access with your provider or choose another model in Nimi Center.',
       runtime_access: "Check access for ShiJing in Nimi Home. Reconnect before generating again.",
-      retry: 'The response could not be saved as a reading. Try again or choose another model using the Nimi button on the side.',
+      retry: 'The response could not be saved as a reading. Try again or choose another model in Nimi Center.',
     },
     opened: 'After checking access and the selected model, generate the reading again.',
-    openFailed: 'Could not complete the check. Use the Nimi button on the side to review your connection and model.',
+    openFailed: 'Could not complete the check. Review your connection and model in Nimi Center.',
   },
   headlines: {
     runtime_ai_failed: "The reading could not be completed.",

@@ -40,7 +40,7 @@ export const EN_RIJING_COPY: ProductCopy['rijing'] = {
     runtime_ai_failed: {
       description: 'Daily Mirror could not complete this reading.',
       confidence_note: 'No new reading was saved.',
-      reminder: 'Check the writing model with the Nimi button on the side, then try again.',
+      reminder: 'Check the writing model in Nimi Center, then try again.',
     },
     persistence_pending: {
       description: 'Loading local data. Daily Mirror can be generated after it is ready.',

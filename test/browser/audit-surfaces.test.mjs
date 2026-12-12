@@ -199,6 +199,12 @@ test('the admitted consultation view retains its editable draft while the connec
     return { text: el.value, scroll: el.scrollTop };
   });
   assert.ok(before.scroll > 0);
+  await page.evaluate(() => document.querySelector('nimi-shell').dispatchEvent(
+    new CustomEvent('nimi:slot-change', { detail: { slotId: 'main' } }),
+  ));
+  await page.waitForFunction(() => document.querySelector('[data-testid="slot-version"]').textContent === '1');
+  assert.equal(await input.inputValue(), before.text);
+  assert.equal(await input.evaluate(el => el.scrollTop), before.scroll);
   await page.getByRole('button', { name: 'Pause test connection' }).click();
   await page.getByText('连接恢复后可以发送，草稿保留在此页。').waitFor();
   assert.equal(await send.isDisabled(), true);

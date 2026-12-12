@@ -1,6 +1,6 @@
 # ShiJing User Guide
 
-Enter birth details to calculate a Four Pillars chart. Explore the solar terms and cycles, then choose whether to request an interpretation. To choose a text model, use the Nimi button on the side.
+Enter birth details to calculate a Four Pillars chart. Explore the solar terms and cycles, then choose whether to request an interpretation. Open AI Models in Nimi Center to choose the text model for readings and replies.
 
 ---
 

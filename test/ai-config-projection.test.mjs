@@ -93,7 +93,7 @@ test('model recovery uses the active shell and access recovery uses the current 
   const { openShijingRuntimeAiRecovery } = await import('../src/shell/ai/shijing-ai-recovery.ts');
   const actions = [];
   const shell = {
-    openModelDrawer: slot => actions.push(slot),
+    openCenter: target => actions.push(target),
     session: { async recheck() { actions.push('recheck'); } },
   };
   const desktop = { kind: 'desktop', async openAccess() { actions.push('desktop'); } };
@@ -101,5 +101,6 @@ test('model recovery uses the active shell and access recovery uses the current 
   await openShijingRuntimeAiRecovery('provider_product_activation', shell, { kind: 'mobile' });
   await openShijingRuntimeAiRecovery('runtime_access', shell, { kind: 'web' });
   await openShijingRuntimeAiRecovery('runtime_access', shell, desktop);
-  assert.deepEqual(actions, ['main', 'main', 'recheck', 'desktop']);
+  const model = { section: 'models', slotId: 'main' };
+  assert.deepEqual(actions, [model, model, 'recheck', 'desktop']);
 });

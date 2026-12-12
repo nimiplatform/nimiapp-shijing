@@ -40,7 +40,7 @@ export const ZH_RIJING_COPY: ProductCopy['rijing'] = {
     runtime_ai_failed: {
       description: '这次没有生成日镜解读。',
       confidence_note: '本次没有可保存的结果。',
-      reminder: '请点侧边的 Nimi 按钮检查文字模型，再重新生成日镜。',
+      reminder: '请在 Nimi Center 检查文字模型，再重新生成日镜。',
     },
     persistence_pending: {
       description: '正在加载本地数据，完成后才能生成今日日镜。',

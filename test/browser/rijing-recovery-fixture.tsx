@@ -14,6 +14,8 @@ import {
 } from '../../src/product/daily-rijing/rijing-generation-provider.tsx';
 import type { RiJingActivityPort } from '../../src/product/daily-rijing/rijing-activity.ts';
 import { RiJingTab } from '../../src/product/tabs/rijing-tab.tsx';
+import type { NimiCenterTarget, NimiShellElement } from '@nimiplatform/app-shell';
+import { openShijingRuntimeAiRecovery } from '../../src/shell/ai/shijing-ai-recovery.ts';
 import { i18n } from '../../src/shell/i18n/index.js';
 import { validConcernTag, validRijingOutput, validShiJingSpace } from '../_fixtures.mjs';
 import { MockRuntimeAiClient } from '../_mock-runtime-ai-client.mjs';
@@ -41,9 +43,15 @@ const persistence = new TestPersistence(initial);
 const observed = {
   aiCalls: 0,
   publishedAfterSave: [] as number[],
-  recoveryTargets: [] as string[],
+  recoveryTargets: [] as NimiCenterTarget[],
   rejectNavigation: true,
 };
+const shell = Object.assign(document.createElement('nimi-shell'), {
+  openCenter(target: NimiCenterTarget) {
+    observed.recoveryTargets.push(target);
+    if (observed.rejectNavigation) throw new Error('desktop_navigation_denied');
+  },
+}) as NimiShellElement;
 const runtimeAi = new MockRuntimeAiClient({
   canned_output_by_kind: { rijing: validRijingOutput() },
   ...(scenario === 'configuration' ? {
@@ -75,10 +83,7 @@ createRoot(document.getElementById('root')!).render(
             snapshot={initial}
             persistenceClient={persistence}
             runtimeAiClient={runtimeAi}
-            openRuntimeAiRecovery={async (target) => {
-              observed.recoveryTargets.push(target);
-              if (observed.rejectNavigation) throw new Error('desktop_navigation_denied');
-            }}
+            openRuntimeAiRecovery={(target) => openShijingRuntimeAiRecovery(target, shell, { kind: 'web' })}
           >
             <RiJingGenerationProvider activity={activity} onOpenRiJing={() => undefined}>
               <GenerationStatus />

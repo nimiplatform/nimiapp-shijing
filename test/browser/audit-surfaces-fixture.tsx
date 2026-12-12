@@ -13,6 +13,7 @@ import { ShijingStoreProvider } from '../../src/product/state/shijing-store.tsx'
 import { ShiJingTab } from '../../src/product/tabs/shijing-tab.tsx';
 import { ShijingShell } from '../../src/product/shell/shijing-shell.tsx';
 import { LunarBirthDatePicker, type LunarBirthDateChange } from '../../src/product/natal/lunar-birth-date-picker.tsx';
+import { ShijingShellProvider, useShijingShell } from '../../src/shell/app-shell/nimi-shell-context.tsx';
 import { i18n } from '../../src/shell/i18n/index.js';
 import { validReading, validConversation, validConcernTag, validNatalInputs, validPerson, validShiJingSpace } from '../_fixtures.mjs';
 import '../../src/styles.css';
@@ -63,6 +64,7 @@ const throwingConversationBridge: ConversationChatBridge = {
 };
 
 function WebRecoveryFixture({ shell = false, throwOnAsk = false }: { readonly shell?: boolean; readonly throwOnAsk?: boolean }) {
+  const { slotVersion } = useShijingShell();
   const metricsRef = useRef({ saves: 0, clears: 0 });
   const createConnection = () => ({
     controller: new AbortController(),
@@ -83,7 +85,8 @@ function WebRecoveryFixture({ shell = false, throwOnAsk = false }: { readonly sh
     <ShijingStoreProvider snapshot={recoverySpace} persistenceClient={connection?.persistence}
       connectionPaused={!connection} connectionSignal={connection?.controller.signal}
       conversationChatBridge={throwOnAsk ? throwingConversationBridge : undefined}
-      aiConfigReady={false}>
+      aiConfigReady={slotVersion > 0}>
+      <span hidden data-testid="slot-version">{slotVersion}</span>
       {shell ? <ShijingShell /> : <ShiJingTab />}
     </ShijingStoreProvider>
   </ShijingNavigationProvider>;
@@ -115,15 +118,18 @@ function KeyboardFixture() {
   ) : <p>Parent closed</p>;
 }
 
+const sessionShell = document.createElement('nimi-shell');
+Object.assign(sessionShell, { ready: true, snapshot: { runtime: { status: 'disconnected' }, webView: null } });
+document.body.append(sessionShell);
 await i18n.changeLanguage('zh');
 createRoot(document.getElementById('root')!).render(
   <I18nextProvider i18n={i18n}>
     <NimiThemeProvider defaultScheme="light">
       <TooltipProvider>
         {params.get('surface') === 'keyboard' ? <KeyboardFixture /> : params.get('surface') === 'web-recovery' ? (
-          <WebRecoveryFixture throwOnAsk={params.get('ai') === 'throw'} />
+          <ShijingShellProvider><WebRecoveryFixture throwOnAsk={params.get('ai') === 'throw'} /></ShijingShellProvider>
         ) : params.get('surface') === 'web-recovery-shell' ? (
-          <WebRecoveryFixture shell />
+          <ShijingShellProvider><WebRecoveryFixture shell /></ShijingShellProvider>
         ) : (
           <ShijingNavigationProvider>
             <ShijingStoreProvider snapshot={initial} persistenceClient={persistence} aiConfigReady={false}>

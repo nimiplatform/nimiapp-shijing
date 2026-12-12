@@ -9,7 +9,7 @@ export async function openShijingRuntimeAiRecovery(
   platform: ShijingPlatform,
 ): Promise<void> {
   if (kind !== 'runtime_access') {
-    shell.openModelDrawer('main');
+    shell.openCenter({ section: 'models', slotId: 'main' });
     return;
   }
   if (platform.kind === 'desktop') return platform.openAccess();

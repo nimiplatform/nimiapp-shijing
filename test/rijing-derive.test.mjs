@@ -104,10 +104,10 @@ test('deriveRiJingHero names missing focus blockers in the empty note', () => {
 });
 
 test('an unavailable daily reading points to the active model control in each language', () => {
-  for (const [language, instruction] of [['zh', /侧边的 Nimi 按钮/], ['en', /Nimi button on the side/]]) {
+  for (const language of ['zh', 'en']) {
     const hero = deriveRiJingHero(undefined, { empty_state: 'runtime_ai_failed', copy: getProductCopy(language) });
     assert.equal(hero.hasReading, false);
-    assert.match(hero.confidence_note, instruction);
+    assert.match(hero.confidence_note, /Nimi Center/);
     assert.doesNotMatch(hero.subtitle + hero.confidence_note, /fail-close|Runtime AI|SJG-|AI 模型配置/);
   }
 });
