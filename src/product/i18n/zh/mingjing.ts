@@ -198,7 +198,7 @@ export const ZH_MINGJING_COPY: ProductCopy['mingjing'] = {
     eyebrow: 'AI 解读 · 结合你记录的历史',
     coreTitle: '命局核心特点与长期策略',
     explanation:
-      "结合你的本命盘、阶段结构与已记录的过往事件，由 Runtime AI 生成结构化解读。若生成失败会直接提示，不会填入替代内容。",
+      "命镜会结合本命盘、人生阶段和你记录的事件整理解读。",
     coreLabels: {
       personality: '性格底色',
       strengths: '优势能力',

@@ -35,12 +35,12 @@ export const ZH_RIJING_COPY: ProductCopy['rijing'] = {
     missing_focus: {
       description: '先添加并激活一个关注，日镜会围绕你正在意的事生成。',
       confidence_note: '缺少解读视角，今日判断尚未生成。',
-      reminder: '关注是日镜的镜片；没有关注时，系统不会生成泛化建议。',
+      reminder: '选一个今天想了解的主题，再生成日镜。',
     },
     runtime_ai_failed: {
-      description: '这次 AI 解读没有生成成功。为避免误导，系统不会展示替代内容。',
-      confidence_note: 'AI 生成失败，日镜按 fail-close 规则停止。',
-      reminder: '请到设置中的「AI 模型配置」检查当前模型是否可用，或切换到其他可用模型后，再重新生成今日日镜。',
+      description: '这次没有生成日镜解读。',
+      confidence_note: '本次没有可保存的结果。',
+      reminder: '请点侧边的 Nimi 按钮检查文字模型，再重新生成日镜。',
     },
     persistence_pending: {
       description: '正在加载本地数据，完成后才能生成今日日镜。',

@@ -199,7 +199,7 @@ export const EN_MINGJING_COPY: ProductCopy['mingjing'] = {
     eyebrow: 'AI reading · grounded in your history',
     coreTitle: 'Core character & long-term strategy',
     explanation:
-      "This module uses Runtime AI to synthesize your deterministic chart, life phases, and recorded events into a structured reading. If Runtime AI fails, the error state is shown directly and no fallback content is generated.",
+      "The reading draws on your birth chart, life stages and the events you recorded.",
     coreLabels: {
       personality: 'Temperament',
       strengths: 'Strengths',

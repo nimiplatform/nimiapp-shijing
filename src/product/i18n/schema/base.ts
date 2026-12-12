@@ -346,18 +346,6 @@ readonly methodProfile: {
     };
   };
 };
-readonly aiConfig: {
-  readonly title: string;
-  readonly description: string;
-  readonly runtimeNotReady: string;
-  readonly runtimeUnavailable: string;
-  readonly runtimeBootstrapPending: string;
-  readonly needsTarget: string;
-  readonly missingTarget: string;
-  readonly missingTargetDetail: string;
-  readonly configured: string;
-  readonly modelConfigured: string;
-};
 readonly readingFailure: {
   readonly headlines: LabelMap<ReadingGenerationFailure['kind']>;
   readonly methodFeatureUnsupported: string;

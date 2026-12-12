@@ -24,8 +24,8 @@ test('citation drawer basis rows use user-facing labels instead of internal prov
 
   assert.match(text, /推演方法: 八字子平法/);
   assert.match(text, /问镜依据: 引用 2 份已生成解读/);
-  assert.match(text, /冻结时间:/);
-  assert.match(text, /本地校验:/);
+  assert.match(text, /资料记录时间: 2026-05-25/);
+  assert.match(text, /资料版本: .*以后修改资料不会改写这份解读/);
 
   for (const internal of [
     'input_hash',

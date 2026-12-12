@@ -99,16 +99,17 @@ test('deriveRiJingHero names missing focus blockers in the empty note', () => {
   const hero = deriveRiJingHero(undefined, { empty_state: 'missing_focus' });
 
   assert.match(hero.subtitle, /激活一个关注/);
-  assert.match(hero.confidence_note, /不会生成泛化建议/);
+  assert.equal(hero.hasReading, false);
+  assert.match(hero.confidence_note, /主题/);
 });
 
-test('deriveRiJingHero preserves runtime AI fail-close recovery copy', () => {
-  const hero = deriveRiJingHero(undefined, { empty_state: 'runtime_ai_failed' });
-
-  assert.match(hero.subtitle, /AI 解读没有生成成功/);
-  assert.match(hero.subtitle, /不会展示替代内容/);
-  assert.match(hero.confidence_note, /AI 模型配置/);
-  assert.doesNotMatch(hero.subtitle, /Runtime AI wording/);
+test('an unavailable daily reading points to the active model control in each language', () => {
+  for (const [language, instruction] of [['zh', /侧边的 Nimi 按钮/], ['en', /Nimi button on the side/]]) {
+    const hero = deriveRiJingHero(undefined, { empty_state: 'runtime_ai_failed', copy: getProductCopy(language) });
+    assert.equal(hero.hasReading, false);
+    assert.match(hero.confidence_note, instruction);
+    assert.doesNotMatch(hero.subtitle + hero.confidence_note, /fail-close|Runtime AI|SJG-|AI 模型配置/);
+  }
 });
 
 test('deriveRiJingHero builds the overview from a reading and its cited reference event', () => {

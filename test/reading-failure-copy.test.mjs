@@ -54,7 +54,7 @@ test('method feature support failures are not presented as data precision gaps',
   assert.match(enHeadline, /selected method/i);
 });
 
-test('ordinary algorithm fail-close keeps the generic SJG-ALGO-10 headline', () => {
+test('insufficient inputs give an actionable explanation without internal rule codes', () => {
   const failure = {
     kind: 'algorithm_fail_closed',
     mirror_kind: 'yuejing',
@@ -64,6 +64,9 @@ test('ordinary algorithm fail-close keeps the generic SJG-ALGO-10 headline', () 
   };
 
   assert.equal(isMethodFeatureUnsupportedFailure(failure), false);
+  const message = readingFailureHeadline(getProductCopy('zh'), failure);
+  assert.match(message, /检查出生资料/);
+  assert.doesNotMatch(message, /SJG-|fail-close/);
   assert.equal(
     readingFailureHeadline(getProductCopy('en'), failure),
     getProductCopy('en').readingFailure.headlines.algorithm_fail_closed,

@@ -35,12 +35,12 @@ export const EN_RIJING_COPY: ProductCopy['rijing'] = {
     missing_focus: {
       description: 'Add and activate one concern first. Daily Mirror is generated around what currently matters to you.',
       confidence_note: 'No reading lens is active, so today’s reading has not been generated.',
-      reminder: "Concerns serve as the lens for Daily Mirror—without one, it won’t generate generic advice.",
+      reminder: "Choose a topic for today before generating your reading.",
     },
     runtime_ai_failed: {
-      description: 'The AI interpretation did not complete this time, so no substitute content is shown.',
-      confidence_note: "AI generation failed; Daily Mirror stopped rather than showing fallback content.",
-      reminder: 'Check the current model in Settings → AI model configuration, or switch to an available model, then regenerate Daily Mirror.',
+      description: 'Daily Mirror could not complete this reading.',
+      confidence_note: 'No new reading was saved.',
+      reminder: 'Check the writing model with the Nimi button on the side, then try again.',
     },
     persistence_pending: {
       description: 'Loading local data. Daily Mirror can be generated after it is ready.',
