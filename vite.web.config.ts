@@ -8,17 +8,20 @@ function withoutNimiAppPlugin(plugins: readonly PluginOption[] | undefined): Plu
   );
 }
 
+const localWeb = process.env.NIMI_WEB_LOCAL_DEV === '1';
+
 export default defineConfig(({ mode }) => mergeConfig({
   ...base,
   plugins: withoutNimiAppPlugin(base.plugins),
 }, {
   cacheDir: 'node_modules/.vite-shijing-web',
   optimizeDeps: { entries: ['src/main.web.tsx'] },
+  envDir: localWeb ? false : undefined,
   plugins: [
     nimiAppVitePlugin({
       credentialMode: 'same-origin-cookie',
       root: import.meta.dirname,
-      env: { ...loadEnv(mode, import.meta.dirname, ''), ...process.env },
+      env: localWeb ? process.env : { ...loadEnv(mode, import.meta.dirname, ''), ...process.env },
       release: mode === 'web-release',
     }),
     {
