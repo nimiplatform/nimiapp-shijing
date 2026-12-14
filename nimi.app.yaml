@@ -54,6 +54,7 @@ metadata:
     schema_version: 2
     default_locale: en
     primary_genre: lifestyle
+    tag_ids: [self-reflection]
     brand:
       accent_color: "#40715D"
       surface_tone: light
