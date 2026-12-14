@@ -11,6 +11,9 @@ locales:
   en:
     display_name: ShiJing
     summary: Deterministic Four Pillars, Ziwei, and 24 Solar Terms chart calculations paired with AI-assisted personal rhythm reflection.
+  zh:
+    display_name: 时镜
+    summary: 结合四柱与节气等确定性排盘，提供个人节律观察与解读。
   zh-CN:
     display_name: 时镜
     summary: 结合四柱与节气等确定性排盘，提供个人节律观察与解读。
@@ -47,6 +50,108 @@ local_development:
       official_web_url: http://127.0.0.1:3000
 metadata:
   icon: assets/app-artwork.png
+  storefront:
+    schema_version: 2
+    default_locale: en
+    primary_genre: lifestyle
+    brand:
+      accent_color: "#40715D"
+      surface_tone: light
+    locales:
+      en:
+        tagline: Explore your BaZi and Ziwei charts, then bring a question from everyday life.
+        highlights:
+          - id: mingjing-bazi
+            title: Start with the whole chart
+            description: Explore your Four Pillars and current ten-year cycle. You can read the calculated chart before asking for an AI interpretation.
+            showcase_id: mingjing-bazi
+          - id: mingjing-ziwei
+            title: Explore the twelve palaces
+            description: Select a palace on the Ziwei chart. Its stars and interpretation appear beside the chart so you can keep your place.
+            showcase_id: mingjing-ziwei
+          - id: wenjing
+            title: Ask about your own plans
+            description: Bring a question about the month ahead to Consultation Mirror. Follow up as your own plans change.
+            showcase_id: wenjing
+      zh: &storefront-zh
+        tagline: 看四柱、读紫微，再带着一个生活里的问题走进问镜。
+        highlights:
+          - id: mingjing-bazi
+            title: 先看本命总览
+            description: 从四柱和当前大运入手。先看排盘，需要进一步解读时再请 AI 解释。
+            showcase_id: mingjing-bazi
+          - id: mingjing-ziwei
+            title: 逐宫查看星曜
+            description: 在紫微命盘中点选一宫，右侧会列出该宫的星曜和说明，对照全盘就能读下去。
+            showcase_id: mingjing-ziwei
+          - id: wenjing
+            title: 把问题问具体
+            description: 把接下来一个月最在意的事写进问镜。计划有变化时，可以沿着同一段对话追问。
+            showcase_id: wenjing
+      zh-CN: *storefront-zh
+    media:
+      capsule_wide:
+        default: assets/storefront/capsule-wide.webp
+        alt:
+          en: A reader and a cat watch the sunrise over a mountain valley beneath a ring of moon phases.
+          zh: 读者和猫眺望山谷日出，天空中悬着一圈月相。
+      hero_banner:
+        default: assets/storefront/hero-banner.webp
+        alt:
+          en: A full moon and rings of stars hang above a reader, a cat and a valley reflected in moonlit water.
+          zh: 满月与星图悬在山谷上方，读者与猫并肩望向映着月光的水面。
+        focal_point:
+          x: 0.5
+          y: 0.35
+      showcase:
+        - id: mingjing-bazi
+          kind: poster
+          target_carrier: all
+          is_fictional_sample: true
+          title:
+            en: A BaZi reading at a glance
+            zh: 一眼看懂本命总览
+          caption:
+            en: This sample chart places the Ding Fire day master, the five elements and the current ten-year cycle side by side.
+            zh: 这份示例命盘把丁火日主、五行和当前大运放在同一张卡里。往下可以继续查看各个阶段。
+          alt:
+            en: A green Destiny Mirror card titled Tending the Flame shows element labels and a ten-year cycle for ages 29 to 38.
+            zh: 命镜绿色卡片以「守火养光」为题，右侧列出五行和 29 至 38 岁的大运。
+          default: assets/storefront/mingjing-bazi-en.webp
+          locales:
+            zh: assets/storefront/mingjing-bazi-zh.webp
+        - id: mingjing-ziwei
+          kind: poster
+          target_carrier: all
+          is_fictional_sample: true
+          title:
+            en: Look inside a palace
+            zh: 从命宫读起
+          caption:
+            en: The Life Palace is selected here. Choose a different palace to see which stars belong to it.
+            zh: 示例中选中了命宫。切换到其他宫位，右侧就会跟着显示对应星曜。
+          alt:
+            en: The Ziwei chart appears on the left with the selected Life Palace and its stars detailed on the right.
+            zh: 左侧为紫微十二宫命盘，右侧展开所选命宫的主星和宫位说明。
+          default: assets/storefront/mingjing-ziwei-en.webp
+          locales:
+            zh: assets/storefront/mingjing-ziwei-zh.webp
+        - id: wenjing
+          kind: poster
+          target_carrier: all
+          is_fictional_sample: true
+          title:
+            en: One question for the next 30 days
+            zh: 接下来 30 天，工作和生活怎么安排？
+          caption:
+            en: An example conversation about balancing work and rest offers a starting point for reflecting on the month ahead.
+            zh: 这段示例问答从工作和休息的安排聊起。读完后可以对照自己的日程，想想哪些地方需要调整。
+          alt:
+            en: Consultation Mirror shows a question about work and personal rhythm, a reply and a sidebar of earlier questions.
+            zh: 问镜左侧是提问记录，右侧显示关于事业与身心节奏的问题和一段回复。
+          default: assets/storefront/wenjing-en.webp
+          locales:
+            zh: assets/storefront/wenjing-zh.webp
   release_notes: RELEASE_NOTES.md
   author: Nimi Team
   homepage_url: https://github.com/nimiplatform/nimiapp-shijing
