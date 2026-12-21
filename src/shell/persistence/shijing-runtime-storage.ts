@@ -1,4 +1,5 @@
 import type { NimiAppScope } from '@nimiplatform/app-shell';
+import { isNimiStorageNotFoundError } from '@nimiplatform/sdk/app';
 import { validateShiJingSpace } from '../../contracts/shijing-space-validator.ts';
 import type { ShiJingSpace } from '../../domain/shijing-space.ts';
 import type {
@@ -41,7 +42,10 @@ export class ShijingRuntimeStoragePersistenceClient implements PersistenceClient
       value = JSON.parse(text);
     } catch (error) {
       const evidence = normalizeShijingLocalAppError(error);
-      if (!this.scope.signal.aborted && (evidence.code === 'not-found' || evidence.reasonCode === 'APP_STORAGE_ENTRY_NOT_FOUND')) {
+      if (
+        !this.scope.signal.aborted
+        && (isNimiStorageNotFoundError(error) || evidence.code === 'not-found' || evidence.reasonCode === 'APP_STORAGE_ENTRY_NOT_FOUND')
+      ) {
         return { ok: true, snapshot: null };
       }
       return {

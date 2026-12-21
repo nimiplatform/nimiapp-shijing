@@ -79,14 +79,20 @@ export function ShiJingTab(_props: ShiJingTabProps) {
   const [question, setQuestion] = useState('');
   const [sendUnconfirmed, setSendUnconfirmed] = useState(false);
   const activeSend = useRef<AbortSignal | null>(null);
+  const activeSendQuestion = useRef<string | null>(null);
   useEffect(() => {
     if (!connection_signal) return;
     const interrupted = () => {
       if (activeSend.current !== connection_signal) return;
+      const sentQuestion = activeSendQuestion.current;
       activeSend.current = null;
+      activeSendQuestion.current = null;
       setLoading(false);
       setPendingTurnIds([]);
       setPendingConversation(null);
+      if (sentQuestion) {
+        setQuestion((current) => (current.trim().length === 0 ? sentQuestion : current));
+      }
       setSendUnconfirmed(true);
     };
     connection_signal.addEventListener('abort', interrupted, { once: true });
@@ -269,6 +275,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
       setSendUnconfirmed(false);
       const sendToken = connection_signal ?? new AbortController().signal;
       activeSend.current = sendToken;
+      activeSendQuestion.current = q;
       try {
         const outcome = await sendConversationFollowUp({
           space: state.snapshot,
@@ -278,11 +285,9 @@ export function ShiJingTab(_props: ShiJingTabProps) {
         });
         if (connection_signal?.aborted) return;
         if (!outcome.ok) {
-          setPendingConversation({
-            ...pending.conversation,
-            turns: pending.conversation.turns.filter((turn) => !pending.pendingTurnIds.includes(turn.id)),
-          });
+          setPendingConversation(null);
           setPendingTurnIds([]);
+          setQuestion((current) => (current.trim().length === 0 ? q : current));
           setFailure(followUpFailureAsReadingFailure(outcome.failure, followUpConversation.source_reading_ids));
           return;
         }
@@ -291,6 +296,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
         if (!persistenceWriteSucceeded(persistence)) {
           setPendingTurnIds([]);
           setPendingConversation(null);
+          setQuestion((current) => (current.trim().length === 0 ? q : current));
           setSendUnconfirmed(true);
           return;
         }
@@ -301,12 +307,14 @@ export function ShiJingTab(_props: ShiJingTabProps) {
         if (!connection_signal?.aborted) {
           setPendingTurnIds([]);
           setPendingConversation(null);
+          setQuestion((current) => (current.trim().length === 0 ? q : current));
           setSendUnconfirmed(true);
         }
       } finally {
         if (activeSend.current === sendToken) {
           activeSend.current = null;
           setLoading(false);
+          activeSendQuestion.current = null;
         }
       }
       return;
@@ -342,6 +350,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
     setSendUnconfirmed(false);
     const sendToken = connection_signal ?? new AbortController().signal;
     activeSend.current = sendToken;
+    activeSendQuestion.current = q;
     try {
       const id = newReadingId();
       const outcome = await generateReadingForStorage({
@@ -360,11 +369,9 @@ export function ShiJingTab(_props: ShiJingTabProps) {
       });
       if (connection_signal?.aborted) return;
       if (!outcome.ok) {
-        setPendingConversation({
-          ...pending.conversation,
-          turns: pending.conversation.turns.filter((turn) => !pending.pendingTurnIds.includes(turn.id)),
-        });
+        setPendingConversation(null);
         setPendingTurnIds([]);
+        setQuestion((current) => (current.trim().length === 0 ? q : current));
         setFailure(outcome.failure);
         return;
       }
@@ -406,6 +413,7 @@ export function ShiJingTab(_props: ShiJingTabProps) {
       if (!persistenceWriteSucceeded(persistence)) {
         setPendingTurnIds([]);
         setPendingConversation(null);
+        setQuestion((current) => (current.trim().length === 0 ? q : current));
         setSendUnconfirmed(true);
         return;
       }
@@ -421,12 +429,14 @@ export function ShiJingTab(_props: ShiJingTabProps) {
       if (!connection_signal?.aborted) {
         setPendingTurnIds([]);
         setPendingConversation(null);
+        setQuestion((current) => (current.trim().length === 0 ? q : current));
         setSendUnconfirmed(true);
       }
     } finally {
       if (activeSend.current === sendToken) {
         activeSend.current = null;
         setLoading(false);
+        activeSendQuestion.current = null;
       }
     }
   }

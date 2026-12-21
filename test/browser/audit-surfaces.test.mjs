@@ -301,7 +301,20 @@ test('consultation handleAsk recovers from an unexpected non-abort throw without
   await page.waitForFunction(() => !document.querySelector('.shijing-ask__submit')?.disabled);
   await send.click();
   await page.getByText('上一次发送结果尚未确认。重连后请先查看提问记录。').waitFor();
+  assert.equal(await input.inputValue(), '测试非中止异常后的恢复');
   await input.fill('恢复后可以继续输入');
   await page.waitForFunction(() => !document.querySelector('.shijing-ask__submit')?.disabled);
+  assert.equal(await send.isEnabled(), true);
+}));
+
+test('consultation preserves user input when AI interpretation fails or is cancelled', () => withFixture('?surface=web-recovery&ai=fail', async (page) => {
+  const input = page.getByRole('textbox', { name: '你的问题', exact: true });
+  const send = page.locator('.shijing-ask__submit');
+  const draft = '如果现在取消模型配置，我的这段提问必须保留。';
+  await input.fill(draft);
+  await page.waitForFunction(() => !document.querySelector('.shijing-ask__submit')?.disabled);
+  await send.click();
+  await page.locator('[data-failure-kind="runtime_ai_failed"]').waitFor();
+  assert.equal(await input.inputValue(), draft);
   assert.equal(await send.isEnabled(), true);
 }));

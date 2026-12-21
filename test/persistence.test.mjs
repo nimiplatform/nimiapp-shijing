@@ -94,6 +94,25 @@ test('Nimi storage adapter round-trips a complete snapshot larger than the JSON 
   assert.equal(documents.has(SHIJING_SPACE_STORAGE_PATH), false);
 });
 
+test('Nimi storage adapter handles carrier-neutral gRPC not-found errors as empty space', async () => {
+  const adapter = new ShijingRuntimeStoragePersistenceClient({
+    client: {
+      storage: {
+        assets: {
+          async read() {
+            throw Object.assign(new Error('entry missing'), {
+              reasonCode: 'RUNTIME_GRPC_NOT_FOUND',
+              grpcCode: 5,
+            });
+          },
+        },
+      },
+    },
+    signal: new AbortController().signal,
+  });
+  assert.deepEqual(await adapter.load(), { ok: true, snapshot: null });
+});
+
 test('Nimi storage adapter rejects an invalid persisted root', async () => {
   const adapter = new ShijingRuntimeStoragePersistenceClient({ client: {
     storage: {

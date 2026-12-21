@@ -63,7 +63,24 @@ const throwingConversationBridge: ConversationChatBridge = {
   send: () => Promise.reject(new Error('unexpected transport crash')),
 };
 
-function WebRecoveryFixture({ shell = false, throwOnAsk = false }: { readonly shell?: boolean; readonly throwOnAsk?: boolean }) {
+const failingConversationBridge: ConversationChatBridge = {
+  send: async () => ({
+    ok: false,
+    error: {
+      kind: 'generator_call_failed',
+      detail: 'AI_CONFIG_NOT_FOUND',
+      reason_code: 'AI_CONFIG_NOT_FOUND',
+    },
+  }),
+};
+
+function WebRecoveryFixture({
+  shell = false,
+  aiMode = 'default',
+}: {
+  readonly shell?: boolean;
+  readonly aiMode?: 'default' | 'throw' | 'fail';
+}) {
   const { slotVersion } = useShijingShell();
   const metricsRef = useRef({ saves: 0, clears: 0 });
   const createConnection = () => ({
@@ -84,7 +101,13 @@ function WebRecoveryFixture({ shell = false, throwOnAsk = false }: { readonly sh
     </div>
     <ShijingStoreProvider snapshot={recoverySpace} persistenceClient={connection?.persistence}
       connectionPaused={!connection} connectionSignal={connection?.controller.signal}
-      conversationChatBridge={throwOnAsk ? throwingConversationBridge : undefined}
+      conversationChatBridge={
+        aiMode === 'throw'
+          ? throwingConversationBridge
+          : aiMode === 'fail'
+            ? failingConversationBridge
+            : undefined
+      }
       aiConfigReady={slotVersion > 0}>
       <span hidden data-testid="slot-version">{slotVersion}</span>
       {shell ? <ShijingShell /> : <ShiJingTab />}
@@ -127,7 +150,11 @@ createRoot(document.getElementById('root')!).render(
     <NimiThemeProvider defaultScheme="light">
       <TooltipProvider>
         {params.get('surface') === 'keyboard' ? <KeyboardFixture /> : params.get('surface') === 'web-recovery' ? (
-          <ShijingShellProvider><WebRecoveryFixture throwOnAsk={params.get('ai') === 'throw'} /></ShijingShellProvider>
+          <ShijingShellProvider>
+            <WebRecoveryFixture
+              aiMode={params.get('ai') === 'throw' ? 'throw' : params.get('ai') === 'fail' ? 'fail' : 'default'}
+            />
+          </ShijingShellProvider>
         ) : params.get('surface') === 'web-recovery-shell' ? (
           <ShijingShellProvider><WebRecoveryFixture shell /></ShijingShellProvider>
         ) : (
