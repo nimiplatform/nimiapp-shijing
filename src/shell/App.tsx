@@ -9,8 +9,8 @@ import { resolveMountedShellView } from './app-shell/shell-scope-state.ts';
 import type { ShijingPlatform } from './mount-shijing.js';
 
 export function App({ platform }: { platform: ShijingPlatform }) {
-  const { snapshot, lifecycle } = useShijingShell();
-  const mounted = resolveMountedShellView(platform.kind, snapshot, lifecycle);
+  const { snapshot } = useShijingShell();
+  const mounted = resolveMountedShellView(platform.kind, snapshot);
   return (
     <ShijingNavigationProvider key={mounted.viewKey}>
       <AppFrame platform={platform} />
@@ -22,8 +22,8 @@ function AppFrame({ platform }: { platform: ShijingPlatform }) {
   const owner = useShijingNavigation();
   const destination = useShijingDestination();
   const { i18n } = useTranslation();
-  const { snapshot, lifecycle } = useShijingShell();
-  const ready = resolveMountedShellView(platform.kind, snapshot, lifecycle).mounted;
+  const { snapshot } = useShijingShell();
+  const ready = resolveMountedShellView(platform.kind, snapshot).mounted;
   const language = i18n.language.startsWith('zh') ? 'zh' : 'en';
 
   useEffect(() => {

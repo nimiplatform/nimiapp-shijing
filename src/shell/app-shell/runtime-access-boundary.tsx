@@ -5,8 +5,8 @@ import { resolveMountedShellView } from './shell-scope-state.ts';
 
 // @nimi-authority: rule.shijing.product.r016
 export function RuntimeAccessBoundary({ platform }: { platform: ShijingPlatform }) {
-  const { snapshot, lifecycle } = useShijingShell();
-  const mounted = resolveMountedShellView(platform.kind, snapshot, lifecycle);
+  const { snapshot } = useShijingShell();
+  const mounted = resolveMountedShellView(platform.kind, snapshot);
 
   if (!mounted.mounted) {
     return null;
