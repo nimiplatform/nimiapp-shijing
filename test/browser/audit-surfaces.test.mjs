@@ -150,6 +150,46 @@ test('Settings exposes all saved Plans across periods as a read-only archive', (
   await page.getByRole('region', { name: 'Plan archive', exact: true }).waitFor();
 }));
 
+test('leaving the empty HeJing view restores the normal top bar on other mirrors', () => withFixture('?no-persons', async (page) => {
+  const topbar = page.locator('.shijing-topbar');
+  async function topbarColors() {
+    await page.mouse.move(0, 0);
+    return topbar.evaluate(async (bar) => {
+      await Promise.all(bar.getAnimations({ subtree: true }).map((animation) => animation.finished));
+      const active = bar.querySelector('nav [aria-current="page"]');
+      return {
+        wordmark: getComputedStyle(bar.querySelector('.shijing-topbar__wordmark')).color,
+        active: getComputedStyle(active).color,
+        underline: getComputedStyle(active, '::after').backgroundColor,
+        inactive: getComputedStyle(bar.querySelector('nav button:not([aria-current])')).color,
+        method: getComputedStyle(bar.querySelector('.shijing-topbar__method-select')).backgroundColor,
+        settings: getComputedStyle(bar.querySelector('.shijing-topbar__avatar-button')).backgroundColor,
+      };
+    });
+  }
+
+  await page.locator('.shijing-rijing').waitFor();
+  const normal = await topbarColors();
+  const hero = page.locator('.shijing-intake-hero[data-mirror-kind="hejing"]');
+  // Hold the first monthly visit at the loading screen until its top bar is checked.
+  const monthly = Promise.withResolvers();
+  await page.route('**/yuejing-tab.tsx*', (route) => monthly.promise.then(() => route.continue()), { times: 1 });
+  for (const name of ['日镜', '月镜', '年镜', '命镜', '问镜']) {
+    await topbar.getByRole('button', { name: '合镜', exact: true }).click();
+    await hero.waitFor();
+    assert.notEqual((await topbarColors()).active, normal.active);
+    await topbar.getByRole('button', { name, exact: true }).click();
+    await hero.waitFor({ state: 'hidden' });
+    if (name === '月镜') {
+      await page.locator('.shijing-shell__loading').waitFor();
+      assert.deepEqual(await topbarColors(), normal, '月镜加载中');
+      monthly.resolve();
+    }
+    await page.locator('.shijing-shell__main .shijing-tab:visible').waitFor();
+    assert.deepEqual(await topbarColors(), normal, name);
+  }
+}));
+
 test('English switches monthly, yearly, relationship and Ziwei UI copy without changing saved natal inputs', () => withFixture('', async (page) => {
   const natal = await page.evaluate(() => window.auditTest.peek().self_subject.natal_inputs);
   await page.getByRole('button', { name: '设置', exact: true }).click();

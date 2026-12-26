@@ -21,7 +21,9 @@ import '../../src/styles.css';
 const params = new URLSearchParams(location.search);
 const base = validShiJingSpace({
   concern_tags: [validConcernTag('tag-career', { label: '#Career', parsed_topics: ['career'], prompt_text: 'Work' })],
-  persons: [validPerson('person-partner', { display_name: 'Partner', relation: 'Spouse', natal_inputs: validNatalInputs({ calculation_sex: 'female' }) })],
+  persons: params.has('no-persons') ? [] : [
+    validPerson('person-partner', { display_name: 'Partner', relation: 'Spouse', natal_inputs: validNatalInputs({ calculation_sex: 'female' }) }),
+  ],
   plan_items: ['2026-04-01T00:00:00Z', '2026-09-30T00:00:00Z', '2027-04-01T00:00:00Z'].map((planned_for, index) => ({
     id: `plan-${index}`, planned_for, body: ['Past intention', 'Current intention', 'Future intention'][index],
     person_refs: ['self'], concern_tag_refs: [], source: 'yuejing',

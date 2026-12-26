@@ -43,8 +43,7 @@ export function MingJingIntakeGate(props: MingJingIntakeGateProps) {
   const mirrorLabel = copy.tabLabels[props.gatedTab];
   const mirrorGlyph = Array.from(mirrorLabel)[0] ?? mirrorLabel;
 
-  // 日镜 / 月镜 / 合镜 render their own immersive full-bleed hero variant of
-  // the gate; the topbar retints via `.shijing-shell:has(.shijing-intake-hero)`.
+  // 日镜 / 月镜 / 合镜 render a full-bleed hero with a light foreground in the topbar.
   if (props.gatedTab === 'rijing' || props.gatedTab === 'yuejing' || props.gatedTab === 'hejing') {
     return (
       <ImmersiveIntakeGate

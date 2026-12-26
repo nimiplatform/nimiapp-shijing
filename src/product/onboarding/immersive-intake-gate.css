@@ -6,9 +6,8 @@
    keeps the serif copy legible, and the single cream CTA is the recovery
    route into 命镜. Each mirror retints the stage through its own artwork +
    grade (day scene for 日镜, night scene for 月镜, jade-and-gold hall for
-   合镜) via [data-mirror-kind]. The shell stays tab-agnostic: the topbar
-   retints to its dark over-image variant through
-   `.shijing-shell:has(.shijing-intake-hero)`. */
+   合镜) via [data-mirror-kind]. The topbar switches to light text while
+   the hero is visible. */
 
 .shijing-intake-hero {
   --ih-title-color: #f3edda;
@@ -343,58 +342,62 @@
   overflow: hidden;
 }
 
-/* Keep shell-level alerts above the hero if one fires while gated. */
-.shijing-shell:has(.shijing-intake-hero) .shijing-shell__error {
-  position: relative;
-  z-index: 20;
-}
+/* Visited mirrors stay mounted with [hidden]. While a new mirror loads,
+   Suspense hides the previous one before React updates that attribute. */
+.shijing-shell:has(.shijing-intake-hero:not([hidden] *)):not(:has(.shijing-shell__loading)) {
+  .shijing-shell__error {
+    position: relative;
+    z-index: 20;
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar {
-  border-bottom-color: rgba(255, 255, 255, 0.08);
-}
+  .shijing-topbar {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar__wordmark {
-  color: #f2eedd;
-}
+  .shijing-topbar__wordmark {
+    color: #f2eedd;
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-primary-tabbar button {
-  color: rgba(238, 242, 232, 0.64);
-}
+  .shijing-primary-tabbar button {
+    color: rgba(238, 242, 232, 0.64);
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-primary-tabbar button:hover {
-  color: rgba(255, 255, 250, 0.94);
-}
+  .shijing-primary-tabbar button:hover {
+    color: rgba(255, 255, 250, 0.94);
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-primary-tabbar button[aria-current='page'] {
-  color: #ffffff;
-}
+  .shijing-primary-tabbar button[aria-current='page'] {
+    color: #ffffff;
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-primary-tabbar button[aria-current='page']::after {
-  background: rgba(255, 255, 255, 0.85);
-}
+  .shijing-primary-tabbar button[aria-current='page']::after {
+    background: rgba(255, 255, 255, 0.85);
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar__method-select {
-  background: rgba(9, 20, 14, 0.46);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #ecefe2;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
+  .shijing-topbar__method-select {
+    background: rgba(9, 20, 14, 0.46);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ecefe2;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar__avatar-button {
-  background: rgba(9, 20, 14, 0.46);
-  border-color: rgba(255, 255, 255, 0.16);
-}
+  .shijing-topbar__avatar-button {
+    background: rgba(9, 20, 14, 0.46);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ecefe2;
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar__avatar-button:hover,
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar__avatar-button:focus-visible,
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar__avatar-button[aria-expanded='true'] {
-  background: rgba(18, 34, 26, 0.6);
-  border-color: rgba(255, 255, 255, 0.28);
-}
+  .shijing-topbar__avatar-button:hover,
+  .shijing-topbar__avatar-button:focus-visible,
+  .shijing-topbar__avatar-button[aria-expanded='true'] {
+    background: rgba(18, 34, 26, 0.6);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
 
-.shijing-shell:has(.shijing-intake-hero) .shijing-topbar__account-name {
-  color: rgba(238, 242, 232, 0.78);
+  .shijing-topbar__account-name {
+    color: rgba(238, 242, 232, 0.78);
+  }
 }
 
 @media (max-width: 720px) {
